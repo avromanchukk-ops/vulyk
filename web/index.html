@@ -317,32 +317,50 @@ img{-webkit-user-drag:none}
 .evi{display:inline-grid;place-items:center}.evi svg,.evi img{width:100%;height:100%;object-fit:contain}
 #live{z-index:8;background:#3b2414 center/cover no-repeat;background-image:none}
 #live::before{content:"";position:absolute;inset:0;background:linear-gradient(#2b1a0a55,#2b1a0acc)}
-.ltabs{position:absolute;left:8px;right:8px;top:66px;z-index:3;display:flex;gap:5px;max-width:480px;margin:0 auto;overflow-x:auto}
-.ltabs button{position:relative;flex:1 0 auto;border:0;border-radius:12px;padding:9px 10px;font:900 13px Nunito,sans-serif;background:#fff3d4;color:var(--ink);box-shadow:0 3px 0 #b8862e}
-.ltabs button.on{background:var(--honey)}
+#live{--c1:#f4b223;--ce:#a06c10;--tx:url(a/tex/felt_honey.webp)}
+#live[data-tab=event]{--c1:#c8372d;--ce:#7a1d14;--tx:url(a/tex/felt_red.webp)}#live[data-tab=week]{--c1:#1f8a7a;--ce:#0f5248;--tx:url(a/tex/felt_teal.webp)}
+#live[data-tab=pass]{--c1:#7d4fa3;--ce:#4a2a66;--tx:url(a/tex/felt_violet.webp)}#live[data-tab=shop]{--c1:#4f8f2c;--ce:#2d5e16;--tx:url(a/tex/felt_green.webp)}
+.ltabs{position:absolute;left:4px;right:4px;top:58px;z-index:3;display:flex;gap:5px;max-width:488px;margin:0 auto;padding:8px 4px 9px;overflow-x:auto;scrollbar-width:none}.ltabs::-webkit-scrollbar{display:none}
+.ltabs button{position:relative;flex:1 0 auto;border:0;border-radius:13px;padding:9px 9px;font:900 13px Nunito,sans-serif;background:#fff3d4;color:var(--ink);box-shadow:0 3px 0 var(--te,#b8862e)}
+.ltabs [data-t=event]{--te:#c8372d}.ltabs [data-t=week]{--te:#1f8a7a}.ltabs [data-t=pass]{--te:#7d4fa3}.ltabs [data-t=shop]{--te:#4f8f2c}
+.ltabs button.on{background:var(--tx) 0 0/110px var(--c1);color:#fff;text-shadow:0 1px 2px #0008;box-shadow:0 4px 0 var(--ce),inset 0 2px 1px #fff5}
 .ltabs i{position:absolute;right:-3px;top:-5px;min-width:18px;height:18px;border-radius:9px;background:#c8372d;color:#fff;font:900 11px/18px Nunito,sans-serif;font-style:normal}
-.lbody{position:absolute;left:8px;right:8px;top:116px;bottom:max(8px,env(safe-area-inset-bottom));z-index:3;overflow-y:auto;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+.lbody{position:absolute;left:0;right:0;top:113px;bottom:0;z-index:3;overflow-y:auto;max-width:496px;margin:0 auto;display:flex;flex-direction:column;gap:11px;padding:4px 10px calc(16px + env(safe-area-inset-bottom))}
+.lbody>*{flex:none}
+.lbody .felt::before{display:none}.lbody .lhead::before,.lbody .offer::before{display:block;border-color:color-mix(in srgb,var(--w,var(--c1)) 65%,#fff0)}
+.lbody .lcard{--m:color-mix(in srgb,color-mix(in srgb,var(--w,#fdf3dc) var(--wa,88%),#fdf3dc) 82%,#fff0);background:linear-gradient(var(--m),var(--m)),url(a/tex/felt_cream.webp) 0 0/170px var(--felt);box-shadow:0 4px 0 color-mix(in srgb,var(--w,#d9b77d) 55%,#d9b77d),0 8px 16px #0003,inset 0 2px 1px #fffc}
+.lbody .lhead{--w:var(--c1);--wa:16%}
 .lcard{padding:11px 13px;font-size:13px;line-height:1.3;color:var(--ink)}
 .lcard small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .lcard b{font-size:14px}
 .lhead{display:flex;gap:10px;align-items:center}.lhead>.face,.lhead>img,.lhead>.evi{width:52px;height:52px;flex:none;border-radius:50%;object-fit:contain}
-.lhead>.face{background-color:#fff;box-shadow:0 0 0 3px #f4b223}
+.lhead>.face,.lrow>.face,.fold .fi>.face{background-color:#fff;box-shadow:0 0 0 3px var(--c1)}
 .lrow{display:flex;gap:10px;align-items:center}.lrow>img,.lrow>.face{width:44px;height:44px;object-fit:contain;flex:none;border-radius:50%}
-.lrow>.face{background-color:#fff;box-shadow:0 0 0 3px #f4b223}
+/* кольорові відтінки карток */
+.w-red{--w:#c8372d;--wa:14%}.w-honey{--w:#f0a91a;--wa:24%}.w-teal{--w:#1f8a9a;--wa:20%}.w-violet{--w:#8a52bd;--wa:22%}.w-green{--w:#4f8f2c;--wa:16%}
+/* розділ, що згортається */
+.fold{padding:0!important;overflow:hidden}
+.fold>button{width:100%;border:0;background:none;display:flex;align-items:center;gap:11px;padding:10px 13px;text-align:left;color:var(--ink);font:inherit;min-height:60px}
+.fold .fi{width:40px;height:40px;flex:none;display:grid;place-items:center}.fold .fi>img,.fold .fi>.face{width:40px;height:40px;object-fit:contain;border-radius:50%}
+.fold .ar{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--w,#b8862e) 22%,#fff8);transition:transform .25s}
+.fold .ar::after{content:"";width:8px;height:8px;border:solid var(--ink);border-width:0 3px 3px 0;border-radius:1px;transform:translateY(-2px) rotate(45deg)}
+.fold.open .ar{transform:rotate(180deg)}
+.fold .fb{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s,visibility .25s}.fold.open .fb{grid-template-rows:1fr;visibility:visible}
+.fold .fb>div{overflow:hidden;min-height:0}.fold .fb>div>div{padding:0 13px 14px}
 .lt{flex:1;min-width:0}.lt b img{width:18px;height:18px;vertical-align:-3px}
 .ltask{display:flex;gap:10px;align-items:center}.ltask.done{opacity:.6}
 .lcard .bar{height:9px;border-radius:5px;background:#0002;margin-top:5px;overflow:hidden}.lcard .bar i{display:block;height:100%;background:linear-gradient(90deg,#f4b223,#ffd25a)}
 .lcard .bar.big{height:14px;border-radius:7px}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px;flex:none;width:auto;margin:0}
 .ok{color:#3c8a2e;font-weight:900;font-size:20px;flex:none}
-.streak{display:flex;gap:5px;margin:7px 0 4px}.streak span{flex:1;height:30px;border-radius:9px;background:#0001;display:grid;place-items:center;font-weight:900}.streak span.on{background:var(--honey)}
+.streak{display:flex;gap:5px;margin:2px 0 8px}.streak span{flex:1;height:32px;border-radius:9px;background:#0001;display:grid;place-items:center;font-weight:900}.streak span.on{background:var(--honey);box-shadow:inset 0 -3px 0 #c98a12}.streak img{width:24px;height:24px;object-fit:contain}
 .lcard .btn{margin-top:8px}
 .gold{box-shadow:0 0 0 3px #e8b24a,0 4px 0 #b8862e;background:linear-gradient(#fff6dc,#ffe9b0)}
 p.gold{background:none;box-shadow:none;color:#a0522d;font-weight:900;margin:8px 0 0}
 .evlv{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.evlv.w5{grid-template-columns:repeat(5,1fr)}
 .evn{border:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;color:var(--ink)}
 .evn .evi{width:34px;height:34px}.evn b{font-size:15px}.evn small{font-size:10px;color:#b8862e}
-.evn.open{box-shadow:0 0 0 3px var(--honey),0 4px 0 #b8862e}.evn.done{opacity:.8}.evn.lk{opacity:.45}
+.evn.open{box-shadow:0 0 0 3px var(--c1),0 5px 0 2px var(--ce)}.evn.done{background:color-mix(in srgb,var(--c1) 22%,#fdf3dc)}.evn.lk{filter:saturate(.5) brightness(.8)}
 .evtrack{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 4px}
 .evst{flex:0 0 92px;border-radius:12px;background:#0001;padding:6px;text-align:center;font-size:11px}.evst b{display:block;font-size:15px}
 .evst.got{opacity:.5}.evst.can{background:#ffe9b0;box-shadow:0 0 0 2px var(--honey)}.evst .btn{margin-top:4px;min-height:30px;font-size:12px;padding:0 6px}
@@ -354,11 +372,16 @@ p.gold{background:none;box-shadow:none;color:#a0522d;font-weight:900;margin:8px 
 .pst .pp{background:#ffe9b0}.pst .pp.lock{opacity:.55}.pst button.got{opacity:.4;text-decoration:line-through}
 .pst button:not(:disabled):not(.got){box-shadow:0 0 0 3px #3c8a2e}
 .shopg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
-.shi{border:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
-.shi>img{width:40px;height:40px;object-fit:contain}.shi small{font-size:11px;text-align:center;color:var(--ink)}
-.shi b{display:flex;align-items:center;gap:2px;font-size:13px}.shi b img{width:16px}
-.offer{box-shadow:0 0 0 3px #c8372d55,0 4px 0 #b8862e}
+.shi{border:0;border-radius:15px;padding:10px 5px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);font:inherit;background:color-mix(in srgb,var(--w) 20%,#fffaf0);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--w) 32%,#fff0),0 3px 0 color-mix(in srgb,var(--w) 45%,#e6cfa2)}
+.shi:disabled{opacity:.5}.shi:active{transform:translateY(2px)}
+.shi .pic{height:46px;display:flex;align-items:center;justify-content:center}.shi .pic img{width:44px;height:44px;object-fit:contain}.shi .pic img+img{margin-left:-24px}.shi .pic.k3 img{width:36px;height:36px}
+.shi .pl3{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:900;color:#fff;background:url(a/tex/felt_teal.webp) 0 0/90px #1f8a7a;box-shadow:0 3px 0 #0f5248,inset 0 2px 1px #fff6;text-shadow:0 1px 2px #0007}
+.shi small{font-size:12px;line-height:1.15;text-align:center;color:var(--ink);margin:0;min-height:28px;display:grid;place-items:center}
+.shi>b{display:flex;align-items:center;justify-content:center;gap:3px;font-size:13px;width:100%;border-radius:10px;padding:4px 2px;background:#fffc}.shi b img{width:16px}
+.lbody .offer{box-shadow:0 0 0 3px #c8372d,0 5px 0 2px #7a1d14,0 10px 18px #0004}
+.more{align-self:center;border:0;border-radius:14px;padding:11px 20px;font:900 14px Nunito,sans-serif;color:#fff3d4;background:#fff2;margin:2px 0}
 .troph,.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.troph img{width:52px;height:52px;object-fit:contain}
+.orow+.orow{margin-top:10px;padding-top:10px;border-top:2px dotted #c8372d44}.fold .fb .btn{margin-top:10px}.fold .fb .orow .btn{margin:0}
 .badges span{background:var(--honey);border-radius:10px;padding:3px 8px;font-weight:900;font-size:12px}
 p.demo{font-size:12px;color:var(--muted);background:#0000000d;border-radius:10px;padding:8px}
 .hharv{position:absolute;left:50%;transform:translateX(-50%);top:118px;z-index:3;border:0;display:flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;font-weight:900;color:var(--ink);white-space:nowrap;font-size:13px}
@@ -1214,7 +1237,7 @@ const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scro
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
 async function settings(){
-let tap=0;const pr=modal('<h2>Налаштування</h2><small id="ver">Вулик · версія 0.11</small><p>Пояснення до гри та бустів.</p>',[...(save.dev?[['🛠 Розробник','soft','dev']]:[]),['Оформлення сот','soft','skin'],['Заставка','soft','splash'],['Вигляд діалогів','soft','dlg'],['Музика і звуки','soft','mus'],[save.kid?'Дитячий режим: увімкнено':'Дитячий режим: вимкнено','soft','kid'],['Як грати','soft','help'],['Бусти','soft','boost'],['Скинути прогрес','alt','reset'],['Вийти в меню','alt','menu'],['Закрити','','x']]);
+let tap=0;const pr=modal('<h2>Налаштування</h2><small id="ver">Вулик · версія 0.12</small><p>Пояснення до гри та бустів.</p>',[...(save.dev?[['🛠 Розробник','soft','dev']]:[]),['Оформлення сот','soft','skin'],['Заставка','soft','splash'],['Вигляд діалогів','soft','dlg'],['Музика і звуки','soft','mus'],[save.kid?'Дитячий режим: увімкнено':'Дитячий режим: вимкнено','soft','kid'],['Як грати','soft','help'],['Бусти','soft','boost'],['Скинути прогрес','alt','reset'],['Вийти в меню','alt','menu'],['Закрити','','x']]);
 $('ver').onclick=()=>{if(++tap<7)return;tap=0;save.dev=!save.dev;persist();devTag();floatAt(save.dev?'Режим розробника увімкнено':'Режим розробника вимкнено',innerWidth/2,innerHeight*0.3);$('mBox').lastChild.click();setTimeout(settings,80)};
 const v=await pr;
 if(v==='dev'){await devPanel();return}
@@ -1800,14 +1823,14 @@ const SVGI={gift:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="
  apple:'<svg viewBox="0 0 40 40"><path d="M20 12c-6-4-15 0-14 10 1 9 7 14 14 12 7 2 13-3 14-12 1-10-8-14-14-10z" fill="#d23a2a" stroke="#7a1d14" stroke-width="2"/><path d="M20 12q1-6 5-8" stroke="#6b3a12" stroke-width="2.4" fill="none"/><path d="M22 8q6-3 8 2-5 2-8-2z" fill="#4c9a2a"/></svg>'};
 const EVI=e=>e.img?`<img src="${e.img}" alt="">`:SVGI[e.svg];
 const EVENTS=[
- {id:'mykolai',n:'Миколаїв мішечок',cur:'пряники',svg:'gift',bg:'a/m/map_winter_woods.webp',mi:20,from:[12,6],to:[12,19],deco:'gift',lip:'Святий Миколай лишив мішечки по всій пасіці!'},
- {id:'shchedryi',n:'Щедрий вечір',cur:'зірочки',svg:'star',bg:'a/m/map_christmas_eve.webp',mi:21,from:[12,20],to:[1,14],deco:'star',lip:'Колядуємо! Збирай зірочки — прикрасимо вулик колядницькою зіркою.'},
- {id:'valentyn',n:'Медова валентинка',cur:'сердечка',svg:'heart',bg:'a/m/map_cherry_orchard.webp',mi:6,from:[2,10],to:[2,24],deco:'heart',lip:'Бджілки шлють одна одній медові сердечка!'},
- {id:'pysanka',n:'Писанкова пасіка',cur:'писанки',svg:'egg',bg:'a/m/map_lavender.webp',mi:10,easter:1,deco:'egg',lip:'Великдень! Шукай писанки на квітучому лузі.'},
- {id:'lypa',n:'Цвіт липи',cur:'липовий цвіт',img:'a/linden.webp',bg:'a/ch_linden.webp',mi:1,from:[5,15],to:[5,31],deco:'linden',lip:'Липа цвіте — найсолодший мед року!'},
- {id:'kupalo',n:'Купальська ніч',cur:'віночки',img:'a/viburnum.webp',bg:'a/m/map_kupala_night.webp',mi:14,from:[6,20],to:[7,7],deco:'wreath',lip:'Купальська ніч! Пускаємо віночки й шукаємо цвіт папороті.'},
- {id:'spas',n:'Медовий Спас',cur:'яблучка',svg:'apple',bg:'a/m/map_apple_harvest.webp',mi:13,from:[8,20],to:[9,5],deco:'apple',lip:'Спас! Святимо мед і збираємо яблука.'},
- {id:'osin',n:'Осінній збір',cur:'жолуді',img:'a/ov/acorn.webp',bg:'a/m/map_autumn_woods.webp',mi:17,from:[10,20],to:[10,31],deco:'acorn',lip:'Готуємо комору на зиму — збирай жолуді!'}];
+ {id:'mykolai',n:'Миколаїв мішечок',cur:'пряники',curG:'пряників',svg:'gift',bg:'a/m/map_winter_woods.webp',mi:20,from:[12,6],to:[12,19],deco:'gift',lip:'Святий Миколай лишив мішечки по всій пасіці!'},
+ {id:'shchedryi',n:'Щедрий вечір',cur:'зірочки',curG:'зірочок',svg:'star',bg:'a/m/map_christmas_eve.webp',mi:21,from:[12,20],to:[1,14],deco:'star',lip:'Колядуємо! Збирай зірочки — прикрасимо вулик колядницькою зіркою.'},
+ {id:'valentyn',n:'Медова валентинка',cur:'сердечка',curG:'сердечок',svg:'heart',bg:'a/m/map_cherry_orchard.webp',mi:6,from:[2,10],to:[2,24],deco:'heart',lip:'Бджілки шлють одна одній медові сердечка!'},
+ {id:'pysanka',n:'Писанкова пасіка',cur:'писанки',curG:'писанок',svg:'egg',bg:'a/m/map_lavender.webp',mi:10,easter:1,deco:'egg',lip:'Великдень! Шукай писанки на квітучому лузі.'},
+ {id:'lypa',n:'Цвіт липи',cur:'липовий цвіт',curG:'липового цвіту',img:'a/linden.webp',bg:'a/ch_linden.webp',mi:1,from:[5,15],to:[5,31],deco:'linden',lip:'Липа цвіте — найсолодший мед року!'},
+ {id:'kupalo',n:'Купальська ніч',cur:'віночки',curG:'віночків',img:'a/viburnum.webp',bg:'a/m/map_kupala_night.webp',mi:14,from:[6,20],to:[7,7],deco:'wreath',lip:'Купальська ніч! Пускаємо віночки й шукаємо цвіт папороті.'},
+ {id:'spas',n:'Медовий Спас',cur:'яблучка',curG:'яблучок',svg:'apple',bg:'a/m/map_apple_harvest.webp',mi:13,from:[8,20],to:[9,5],deco:'apple',lip:'Спас! Святимо мед і збираємо яблука.'},
+ {id:'osin',n:'Осінній збір',cur:'жолуді',curG:'жолудів',img:'a/ov/acorn.webp',bg:'a/m/map_autumn_woods.webp',mi:17,from:[10,20],to:[10,31],deco:'acorn',lip:'Готуємо комору на зиму — збирай жолуді!'}];
 function evWindow(e,now=new Date()){const y=now.getFullYear();
  if(e.easter){for(const yy of[y-1,y,y+1]){const E=easter(yy),a=new Date(E);a.setDate(a.getDate()-6);const b=new Date(E);b.setDate(b.getDate()+8);if(now>=a&&now<b)return{a,b,key:e.id+yy}}return null}
  for(const yy of[y-1,y]){const a=new Date(yy,e.from[0]-1,e.from[1]),b=new Date(e.to[0]<e.from[0]?yy+1:yy,e.to[0]-1,e.to[1]+1);if(now>=a&&now<b)return{a,b,key:e.id+yy}}return null}
@@ -1849,7 +1872,7 @@ function hiveShort(){hivesInit();for(let i=0;i<HIVES.length;i++){if(!hOpen(i)||s
 function offers(){const L=live(),o=[],E=evNow();
  if(save.level>20&&!L.shop.first)o.push({id:'first',n:'Перший баришок',d:'500 меду, 3 бомби, 3 струмені',r:{honey:500,bomb:3,line:3},price:'≈ $1.99',once:1});
  const hs=hiveShort();if(hs&&Object.entries(hs.miss).reduce((t,[m,k])=>t+MATS[m].price*k,0)>save.honey)o.push({id:'hive'+hs.i,n:'Набір для вулика',d:`Саме те, чого бракує для «${HIVES[hs.i].n}»: ${Object.entries(hs.miss).map(([m,k])=>MATS[m].n.toLowerCase()+' ×'+k).join(', ')}`,r:{mats:hs.miss,honey:50},price:'≈ $2.99'});
- if(E)o.push({id:'ev'+E.key,n:`Святковий набір «${E.n}»`,d:`40 ${E.cur} і бомба з бустами`,r:{bomb:2,line:1},evc:40,price:'≈ $4.99',once:1});
+ if(E)o.push({id:'ev'+E.key,n:`Святковий набір «${E.n}»`,d:`40 ${E.curG}, 2 бомби і струмінь`,cg:E.curG,r:{bomb:2,line:1},evc:40,price:'≈ $4.99',once:1});
  hivesInit();const nh=HIVES.findIndex((_,i)=>i>0&&hOpen(i)&&save.hives[i].stage===0);if(nh>0)o.push({id:'start'+nh,n:'Стартовий набір вулика',d:`Матеріали на першу стадію «${HIVES[nh].n}»`,r:{mats:needsOf(nh)},price:'≈ $1.99',once:1});
  return o.filter(x=>!(x.once&&L.shop.bought[x.id]))}
 let offerShown=false;
@@ -1857,9 +1880,9 @@ async function maybeOffer(where){const L=live();if(offerShown||!paidOk())return;
  const o=offers().find(x=>!(L.shop.no[x.id]>now)&&(where==='hive'?x.id.startsWith('hive')||x.id.startsWith('start'):true));if(!o)return;offerShown=true;
  const v=await modal(`<img class="hero" src="a/sq_mandrivka.webp" alt=""><h2>${o.n}</h2><p>${o.d}</p><p><b>${o.price}</b></p>`,[['Хочу','',1],['Ні, дякую','soft',0]]);
  if(v)await buyOffer(o);else{L.shop.no[o.id]=now+3*864e5;persist()}}
-async function buyOffer(o){if(!await demoPay(o.n,o.price))return;const L=live();giveLive(o.r);if(o.evc){const s=evState();if(s){s.S.cur+=o.evc;s.S.tot+=o.evc}}if(o.id==='first')L.shop.first=1;L.shop.bought[o.id]=1;persist();await modal(`<h2>Готово!</h2><p>Отримано: ${rewTxt(o.r)}${o.evc?`, ${o.evc} святкової валюти`:''}.</p>`,[['Дякую','',1]])}
-const SHOPH=[{id:'bomb',n:'Медова бомба',img:'a/sp_bomb.webp',p:60,r:{bomb:1}},{id:'line',n:'Медовий струмінь',img:'a/sp_line.webp',p:60,r:{line:1}},{id:'moves',n:'+3 ходи на старт',img:'',p:50,r:{moves:1}}];
-const PACKS=[{n:'Глечик меду',h:300,price:'≈ $0.99'},{n:'Діжечка меду',h:1000,price:'≈ $2.99'},{n:'Бочка меду',h:2500,price:'≈ $5.99'}];
+async function buyOffer(o){if(!await demoPay(o.n,o.price))return;const L=live();giveLive(o.r);if(o.evc){const s=evState();if(s){s.S.cur+=o.evc;s.S.tot+=o.evc}}if(o.id==='first')L.shop.first=1;L.shop.bought[o.id]=1;persist();await modal(`<h2>Готово!</h2><p>Отримано: ${rewTxt(o.r)}${o.evc?`, ${o.evc} ${o.cg}`:''}.</p>`,[['Дякую','',1]])}
+const SHOPH=[{id:'bomb',n:'Медова бомба',img:'a/sp_bomb.webp',w:'red',p:60,r:{bomb:1}},{id:'line',n:'Медовий струмінь',img:'a/sp_line.webp',w:'honey',p:60,r:{line:1}},{id:'moves',n:'Ходи на старт',w:'teal',p:50,r:{moves:1}}];
+const PACKS=[{n:'Глечик',h:300,price:'≈ $0.99'},{n:'Діжечка',h:1000,price:'≈ $2.99'},{n:'Бочка',h:2500,price:'≈ $5.99'}];
 /* --- клуб --- */
 const clubOn=()=>live().club.until>Date.now();
 /* ===== ЕКРАН «ЖИВОЇ ГРИ» ===== */
@@ -1870,43 +1893,57 @@ function renderLive(){const L=live();$('lHoney').textContent=save.honey;const E=
  if(LTAB==='event'&&!E)LTAB='tasks';
  $('lTabs').innerHTML=tabs.map(([k,n,b])=>`<button class="${k===LTAB?'on':''}" data-t="${k}">${n}${b?`<i>${b}</i>`:''}</button>`).join('');
  $('live').style.backgroundImage=LTAB==='event'&&E?`url(${E.bg})`:'';
- const box=$('lBody');box.scrollTop=0;
+ const box=$('lBody'),top=box.dataset.tab===LTAB?box.scrollTop:0;box.dataset.tab=$('live').dataset.tab=LTAB;$('lTabs').querySelector('.on').scrollIntoView({inline:'center',block:'nearest'});
  if(LTAB==='tasks')box.innerHTML=tasksHtml();if(LTAB==='event')box.innerHTML=eventHtml();if(LTAB==='week')box.innerHTML=weekHtml();if(LTAB==='pass')box.innerHTML=passHtml();if(LTAB==='shop')box.innerHTML=shopHtml();
- box.querySelectorAll('.face[data-f]').forEach(e=>faceBg(e,e.dataset.f));persist()}
+ box.querySelectorAll('.face[data-f]').forEach(e=>faceBg(e,e.dataset.f));box.scrollTop=top;persist()}
 function tasksHtml(){const L=live(),T=L.tasks,allc=T.list.every(t=>t.claim),S=L.streak,club=clubOn(),cd=L.club.day!==DAY();
  return`<div class="felt lcard lhead"><span class="face" data-f="lipa"></span><div><b>Доручення від Ліпи</b><small>Нові щодня опівночі. За кожне — 30 меду, за всі три — скринька.</small></div></div>
- ${T.list.map((t,i)=>`<div class="felt lcard ltask ${t.claim?'done':''}"><div class="lt"><b>${t.d}${t.t?` <img src="a/${t.t}.webp" alt="">`:''}</b><div class="bar"><i style="width:${t.p/t.need*100}%"></i></div><small>${t.p} / ${t.need}</small></div>${t.claim?'<span class="ok">✓</span>':`<button class="btn sm" data-a="task" data-i="${i}" ${t.p>=t.need?'':'disabled'}>+30</button>`}</div>`).join('')}
- <div class="felt lcard lrow"><img src="a/chest.webp" alt=""><div class="lt"><b>Скринька за всі доручення</b><small>60 меду й випадковий буст</small></div><button class="btn sm" data-a="tchest" ${allc&&!T.chest?'':'disabled'}>${T.chest?'✓':'Відкрити'}</button></div>
- <div class="felt lcard"><b>Серія днів: ${S.n} з 7</b><div class="streak">${[1,2,3,4,5,6,7].map(k=>`<span class="${k<=S.n?'on':''}">${k===7?'🎁':k}</span>`).join('')}</div><small>Виконай хоч одне доручення щодня. Пропущений день не обнуляє серію, а відкочує на день назад. На 7-й день — велика скринька.</small>${S.n===7&&S.got!==S.day?'<button class="btn" data-a="streak">Забрати скриньку 7-го дня</button>':''}</div>
+ ${T.list.map((t,i)=>`<div class="felt lcard ltask ${t.claim?'done':t.p>=t.need?'w-green':''}"><div class="lt"><b>${t.d}${t.t?` <img src="a/${t.t}.webp" alt="">`:''}</b><div class="bar"><i style="width:${t.p/t.need*100}%"></i></div><small>${t.p} / ${t.need}</small></div>${t.claim?'<span class="ok">✓</span>':`<button class="btn sm" data-a="task" data-i="${i}" ${t.p>=t.need?'':'disabled'}>+30</button>`}</div>`).join('')}
+ <div class="felt lcard lrow w-honey"><img src="a/chest.webp" alt=""><div class="lt"><b>Скринька за всі доручення</b><small>60 меду й випадковий буст</small></div><button class="btn sm" data-a="tchest" ${allc&&!T.chest?'':'disabled'}>${T.chest?'✓':'Відкрити'}</button></div>
+ ${S.n===7&&S.got!==S.day?'<div class="felt lcard lrow offer w-red"><img src="a/chest_open.webp" alt=""><div class="lt"><b>Скринька 7-го дня</b><small>Тиждень поспіль! Вона твоя.</small></div><button class="btn sm" data-a="streak">Забрати</button></div>':''}
+ ${fold('streak','violet',fimg('a/ui_star.webp'),`Серія днів: ${S.n} з 7`,'На 7-й день — велика скринька',`<div class="streak">${[1,2,3,4,5,6,7].map(k=>`<span class="${k<=S.n?'on':''}">${k===7?fimg('a/chest.webp'):k}</span>`).join('')}</div><small>Виконай хоч одне доручення щодня. Пропущений день не обнуляє серію, а лише відкочує на день назад.</small>`)}
  ${club?`<div class="felt lcard lrow gold"><img src="a/chest_open.webp" alt=""><div class="lt"><b>Клубна скринька дня</b><small>50 меду й буст</small></div><button class="btn sm" data-a="clubchest" ${cd?'':'disabled'}>${cd?'Забрати':'✓'}</button></div>`:''}`}
 function eventHtml(){const s=evState();if(!s)return'';const{E,S}=s,days=Math.ceil((E.b-new Date())/864e5);
- const steps=EVTR.map((t,i)=>{const got=S.got>i,can=!got&&S.tot>=t;return`<div class="evst ${got?'got':can?'can':''}"><b>${t}</b><span>${i===9?'🏵':''}</span><small>${rewTxt(EVRW(i))}</small>${can?`<button class="btn sm" data-a="evrw" data-i="${i}">Забрати</button>`:''}</div>`}).join('');
- return`<div class="felt lcard lhead"><span class="evi">${EVI(E)}</span><div><b>${E.n}</b><small>Ще ${days} ${pl(days,'день','дні','днів')} · у тебе <b>${S.cur}</b> ${E.cur}</small></div></div>
- <div class="felt lcard"><small>${E.lip} За кожен рівень — ${E.cur} (більше за зірки). Головна нагорода лишається назавжди: прикраса над вуликом.</small></div>
+ const nx=S.got,steps=EVTR.map((t,i)=>{const got=S.got>i,can=!got&&S.tot>=t;return`<div class="evst ${got?'got':can?'can':''}"><b>${t}</b><span>${i===9?'🏵':''}</span><small>${rewTxt(EVRW(i))}</small></div>`}).join('');
+ return`<div class="felt lcard lhead"><span class="evi">${EVI(E)}</span><div><b>${E.n}</b><small>Ще ${days} ${pl(days,'день','дні','днів')} · ${E.cur}: <b>${S.cur}</b></small></div></div>
+ <div class="felt lcard"><small>${E.lip} Головна нагорода — прикраса вулика назавжди.</small></div>
  <div class="evlv">${[...Array(EVN)].map((_,i)=>{const done=S.done[i],open=i===0||S.done[i-1];return`<button class="felt evn ${done?'done':open?'open':'lk'}" data-a="evlv" data-i="${i}" ${open?'':'disabled'}><span class="evi">${i===EVN-1?'⚔':EVI(E)}</span><b>${i+1}</b>${done?'<small>'+'★'.repeat(done)+'</small>':''}</button>`}).join('')}</div>
- <div class="felt lcard"><b>Шкала нагород</b><small>Зібрано за подію: ${S.tot}. Залишок валюти після свята перетвориться на мед.</small><div class="evtrack">${steps}</div></div>`}
+ ${nx<EVTR.length?`<div class="felt lcard lrow w-honey"><img src="a/chest.webp" alt=""><div class="lt"><b>${rewTxt(EVRW(nx))}</b><div class="bar"><i style="width:${Math.min(100,S.tot/EVTR[nx]*100)}%"></i></div><small>Наступна нагорода · ${Math.min(S.tot,EVTR[nx])} / ${EVTR[nx]}</small></div>${S.tot>=EVTR[nx]?`<button class="btn sm" data-a="evrw" data-i="${nx}">Забрати</button>`:''}</div>`:''}
+ ${fold('track','violet',fimg('a/ui_star.webp'),'Усі нагороди події',`Отримано ${S.got} з ${EVTR.length}`,`<div class="evtrack">${steps}</div><small>Після свята залишок перетвориться на мед.</small>`)}`}
 function weekHtml(){const L=live(),W=L.week,M=WMOD[WEEK()%WMOD.length],n=Object.keys(W.done).length,rc=rmCh(),rmDone=L.rm.wk===WEEK()&&L.rm.done,left=7-((DAY()+3)%7);
  return`<div class="felt lcard lhead"><span class="face" data-f="zhalka"></span><div><b>${M.n}</b><small>5 рівнів: ${M.d}. Оновиться через ${left} ${pl(left,'день','дні','днів')}.</small></div></div>
  <div class="evlv w5">${[0,1,2,3,4].map(i=>{const done=W.done[i],open=i===0||W.done[i-1];return`<button class="felt evn ${done?'done':open?'open':'lk'}" data-a="wklv" data-i="${i}" ${open?'':'disabled'}><b>${i+1}</b>${done?'<small>✓</small>':''}</button>`}).join('')}</div>
- <div class="felt lcard lrow"><img src="a/ui_star.webp" alt=""><div class="lt"><b>За весь виклик</b><small>Значок «${M.n}» і 250 меду · ${n}/5</small></div><span class="ok">${W.claim?'✓':''}</span></div>
- ${rc>=0?`<div class="felt lcard lrow"><img src="${WHO[levelDef(rc*PER+PER).foe].img}" alt=""><div class="lt"><b>Реванш: ${WHO[levelDef(rc*PER+PER).foe].n}</b><small>Посилений бос розділу ${rc+1}. Раз на тиждень. Нагорода — трофей у комору й 150 меду.</small></div><button class="btn sm" data-a="rm" ${rmDone?'disabled':''}>${rmDone?'✓':'До бою'}</button></div>`:''}
- ${Object.keys(L.trophy).length?`<div class="felt lcard"><b>Комора трофеїв</b><div class="troph">${Object.keys(L.trophy).map(f=>`<img src="${WHO[f].def||WHO[f].img}" alt="${WHO[f].n}" title="${WHO[f].n}">`).join('')}</div></div>`:''}
- ${L.badges?.length?`<div class="felt lcard"><b>Значки</b><div class="badges">${L.badges.map(b=>`<span>${b}</span>`).join('')}</div></div>`:''}`}
+ <div class="felt lcard lrow w-honey"><img src="a/ui_star.webp" alt=""><div class="lt"><b>За весь виклик</b><small>Значок «${M.n}» і 250 меду · ${n}/5</small></div><span class="ok">${W.claim?'✓':''}</span></div>
+ ${rc>=0?`<div class="felt lcard lrow w-red"><img src="${WHO[levelDef(rc*PER+PER).foe].img}" alt=""><div class="lt"><b>Реванш: ${WHO[levelDef(rc*PER+PER).foe].n}</b><small>Раз на тиждень. Нагорода — трофей і 150 меду.</small></div><button class="btn sm" data-a="rm" ${rmDone?'disabled':''}>${rmDone?'✓':'До бою'}</button></div>`:''}
+ ${Object.keys(L.trophy).length||L.badges?.length?fold('troph','violet',fimg('a/chest_open.webp'),'Комора трофеїв',`Трофеїв: ${Object.keys(L.trophy).length} · значків: ${L.badges?.length||0}`,`<div class="troph">${Object.keys(L.trophy).map(f=>`<img src="${WHO[f].def||WHO[f].img}" alt="${WHO[f].n}" title="${WHO[f].n}">`).join('')}</div><div class="badges">${(L.badges||[]).map(b=>`<span>${b}</span>`).join('')}</div>`):''}`}
+/* розділ, що згортається: у межах однієї вкладки відкритий лише один */
+const FOLD={shop:'honey'};
+const fold=(id,w,icon,t,d,body)=>`<div class="felt lcard fold w-${w} ${FOLD[LTAB]===id?'open':''}"><button data-fold="${id}" aria-expanded="${FOLD[LTAB]===id}"><span class="fi">${icon}</span><span class="lt"><b>${t}</b><small>${d}</small></span><span class="ar"></span></button><div class="fb"><div><div>${body}</div></div></div></div>`;
+const fimg=f=>`<img src="${f}" alt="">`,fface=f=>`<span class="face" data-f="${f}"></span>`;
 const passClaimable=()=>{const P=live().pass,lv=Math.floor(P.xp/PSTEP);return Math.max(0,lv-P.free)+(P.premium?Math.max(0,lv-P.prem):0)};
-function passHtml(){const P=live().pass,lv=Math.floor(P.xp/PSTEP),left=passLeft();
- return`<div class="felt lcard lhead"><img src="a/ui_star.webp" alt=""><div><b>${passName(P.season)} медовий пропуск</b><small>Сходинка ${Math.min(lv,PN)} з ${PN} · ще ${left} ${pl(left,'день','дні','днів')}. Досвід — за рівні (більше за зірки) і доручення.</small></div></div>
- <div class="felt lcard"><div class="bar big"><i style="width:${(P.xp%PSTEP)/PSTEP*100}%"></i></div><small>${P.xp%PSTEP} / ${PSTEP} досвіду до наступної сходинки</small>
- ${P.premium?'<p class="gold">Золота доріжка відкрита</p>':paidOk()?`<button class="btn" data-a="passbuy">Відкрити золоту доріжку · ≈ $4.99</button><small>Безкоштовна доріжка дає мед і бомби. Золота — ще й рушники, ходи, бусти і золоту рамку вуликів на 30-й сходинці.</small>`:''}</div>
- <div class="ptrack">${[...Array(PN)].map((_,i)=>{const r=i<lv,fg=P.free>i,pg=P.prem>i;return`<div class="pst ${r?'r':''}"><b>${i+1}</b><button class="pf ${fg?'got':''}" data-a="pfree" data-i="${i}" ${r&&!fg&&P.free===i?'':'disabled'}>${rewTxt(PFREE(i))}</button><button class="pp ${pg?'got':''} ${P.premium?'':'lock'}" data-a="pprem" data-i="${i}" ${P.premium&&r&&!pg&&P.prem===i?'':'disabled'}>${P.premium?'':'🔒 '}${rewTxt(PPREM(i))}</button></div>`}).join('')}</div>`}
-function shopHtml(){const o=offers(),club=clubOn(),L=live();
- return`<div class="felt lcard lhead"><span class="face" data-f="mandrivka"></span><div><b>Лавка Мандрівки</b><small>Усе в грі можна пройти без покупок. Тут — швидше й красивіше.</small></div></div>
- <div class="felt lcard"><b>За мед</b><div class="shopg">${SHOPH.map(x=>`<button class="felt shi" data-a="hbuy" data-id="${x.id}" ${save.honey<x.p?'disabled':''}>${x.img?`<img src="${x.img}" alt="">`:'<span class="pl">+3</span>'}<small>${x.n}</small><b><img src="a/honey.webp" alt="">${x.p}</b></button>`).join('')}</div></div>
- ${paidOk()?`${o.map((x,i)=>`<div class="felt lcard lrow offer"><img src="a/chest_open.webp" alt=""><div class="lt"><b>${x.n}</b><small>${x.d}</small></div><button class="btn sm" data-a="offer" data-i="${i}">${x.price}</button></div>`).join('')}
- <div class="felt lcard"><b>Мед</b><div class="shopg">${PACKS.map((p,i)=>`<button class="felt shi" data-a="pack" data-i="${i}"><img src="a/honey.webp" alt=""><small>${p.n} · ${p.h}</small><b>${p.price}</b></button>`).join('')}</div></div>
- <div class="felt lcard lrow ${club?'gold':''}"><span class="face" data-f="queen"></span><div class="lt"><b>Бджолярський клуб</b><small>${club?`Діє ще ${Math.ceil((L.club.until-Date.now())/864e5)} дн. Щодня скринька (50 меду й буст), урожай удвічі більший, 4-те доручення, золота рамка вуликів.`:'≈ $2.99 на місяць: щодня скринька (50 меду й буст), урожай удвічі більший, 4-те доручення, золота рамка вуликів. Скасувати можна будь-коли, нагадаємо за 3 дні до продовження.'}</small></div><button class="btn sm" data-a="club">${club?'Скасувати':'Вступити'}</button></div>`
+function passHtml(){const P=live().pass,lv=Math.floor(P.xp/PSTEP),left=passLeft(),all=FOLD.pass==='passall',from=Math.min(PN-6,P.free,P.premium?P.prem:99);
+ return`<div class="felt lcard lhead"><img src="a/ui_star.webp" alt=""><div><b>${passName(P.season)} медовий пропуск</b><small>Сходинка ${Math.min(lv,PN)} з ${PN} · ще ${left} ${pl(left,'день','дні','днів')}</small></div></div>
+ <div class="felt lcard"><div class="bar big"><i style="width:${(P.xp%PSTEP)/PSTEP*100}%"></i></div><small>${P.xp%PSTEP} / ${PSTEP} досвіду. Його дають рівні й доручення.</small>
+ ${P.premium?'<p class="gold">Золота доріжка відкрита</p>':''}</div>
+ <div class="ptrack">${[...Array(PN)].map((_,i)=>{if(!all&&(i<from||i>=from+6))return'';const r=i<lv,fg=P.free>i,pg=P.prem>i;return`<div class="pst ${r?'r':''}"><b>${i+1}</b><button class="pf ${fg?'got':''}" data-a="pfree" data-i="${i}" ${r&&!fg&&P.free===i?'':'disabled'}>${rewTxt(PFREE(i))}</button><button class="pp ${pg?'got':''} ${P.premium?'':'lock'}" data-a="pprem" data-i="${i}" ${P.premium&&r&&!pg&&P.prem===i?'':'disabled'}>${P.premium?'':'🔒 '}${rewTxt(PPREM(i))}</button></div>`}).join('')}</div>
+ <button class="more" data-fold="passall">${all?'Згорнути':`Показати всі ${PN} сходинок`}</button>
+ ${!P.premium&&paidOk()?fold('gold','honey',fimg('a/chest_open.webp'),'Золота доріжка','Рушники, бусти й золота рамка','<small>Відкриває другий стовпчик нагород на весь сезон. На 30-й сходинці — золота рамка вуликів.</small><button class="btn sm" data-a="passbuy">Відкрити за ≈ $4.99</button>'):''}`}
+function shopHtml(){const o=offers(),club=clubOn(),L=live(),
+ off=(x,i)=>`<div class="felt lcard lrow offer w-red"><img src="a/chest_open.webp" alt=""><div class="lt"><b>${x.n}</b><small>${x.d}</small></div><button class="btn sm" data-a="offer" data-i="${i}">${x.price}</button></div>`,
+ clubD='Щодня скринька (50 меду й буст), урожай удвічі більший, 4-те доручення й золота рамка вуликів.';
+ return`<div class="felt lcard lhead">${fface('mandrivka')}<div><b>Лавка Мандрівки</b><small>Усе в грі можна пройти й без покупок.</small></div></div>
+ ${fold('honey','honey',fimg('a/sp_bomb.webp'),'Бусти за мед','Бомба, струмінь і додаткові ходи',`<div class="shopg">${SHOPH.map(x=>`<button class="shi w-${x.w}" data-a="hbuy" data-id="${x.id}" ${save.honey<x.p?'disabled':''}><span class="pic">${x.img?fimg(x.img):'<span class="pl3">+3</span>'}</span><small>${x.n}</small><b>${fimg('a/honey.webp')}${x.p}</b></button>`).join('')}</div>`)}
+ ${paidOk()?`${o.length?off(o[0],0):''}
+ ${o.length>1?fold('offers','red',fimg('a/chest.webp'),'Інші пропозиції',`Ще ${o.length-1}`,o.slice(1).map((x,i)=>`<div class="lrow orow"><div class="lt"><b>${x.n}</b><small>${x.d}</small></div><button class="btn sm" data-a="offer" data-i="${i+1}">${x.price}</button></div>`).join('')):''}
+ ${fold('packs','teal',fimg('a/honey.webp'),'Запас меду','Глечик, діжечка або бочка',`<div class="shopg">${PACKS.map((p,i)=>`<button class="shi w-${['honey','teal','violet'][i]}" data-a="pack" data-i="${i}"><span class="pic k${i+1}">${fimg('a/honey.webp').repeat(i+1)}</span><small>${p.n}<br>${p.h} меду</small><b>${p.price}</b></button>`).join('')}</div>`)}
+ ${fold('club','violet',fface('queen'),'Бджолярський клуб',club?`Діє ще ${Math.ceil((L.club.until-Date.now())/864e5)} дн.`:'≈ $2.99 на місяць',`<small>${clubD}${club?'':' Скасувати можна будь-коли, нагадаємо за 3 дні до продовження.'}</small><button class="btn sm" data-a="club">${club?'Скасувати':'Вступити'}</button>`)}`
  :'<div class="felt lcard"><small>Дитячий режим: покупки сховано. Вимкнути можна в налаштуваннях.</small></div>'}`}
 $('lTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;LTAB=b.dataset.t;renderLive()});
 $('lBack').onclick=()=>show('map');
+$('lBody').addEventListener('click',e=>{const h=e.target.closest('[data-fold]');if(!h)return;const id=h.dataset.fold,on=FOLD[LTAB]!==id;FOLD[LTAB]=on?id:null;
+ if(id==='passall'){renderLive();return}
+ $('lBody').querySelectorAll('.fold').forEach(f=>{const x=f.firstChild,o=on&&x===h;f.classList.toggle('open',o);x.setAttribute('aria-expanded',o)});
+ if(on)setTimeout(()=>h.parentNode.scrollIntoView({block:'nearest',behavior:'smooth'}),270)});
 $('lBody').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i,L=live();
  if(a==='task'){const t=L.tasks.list[i];if(t.claim||t.p<t.need)return;t.claim=1;save.honey+=30;passXp(30);floatTxt('+30 меду',b)}
  if(a==='tchest'){L.tasks.chest=1;persist();await openChest('Скринька доручень','Усі три доручення виконано!',{honey:60,[['bomb','line','moves'][rnd(3)]]:1})}
@@ -1921,7 +1958,7 @@ $('lBody').addEventListener('click',async e=>{const b=e.target.closest('[data-a]
  if(a==='passbuy'){if(await demoPay('Золота доріжка пропуску','≈ $4.99')){L.pass.premium=true}}
  if(a==='hbuy'){const x=SHOPH.find(s=>s.id===b.dataset.id);if(save.honey<x.p)return;save.honey-=x.p;giveRew(x.r);floatTxt('+1',b)}
  if(a==='offer'){await buyOffer(offers()[i])}
- if(a==='pack'){const p=PACKS[i];if(await demoPay(p.n,p.price)){save.honey+=p.h}}
+ if(a==='pack'){const p=PACKS[i];if(await demoPay(`${p.n} меду · ${p.h}`,p.price)){save.honey+=p.h}}
  if(a==='club'){if(clubOn()){const v=await modal('<h2>Скасувати клуб?</h2><p>Переваги діятимуть до кінця оплаченого місяця. Продовження не буде.</p>',[['Скасувати клуб','alt',1],['Лишитися','',0]]);if(v)L.club.until=Math.min(L.club.until,Date.now()+1)}else if(await demoPay('Бджолярський клуб · місяць','≈ $2.99')){L.club.until=Date.now()+30*864e5;newTasks(DAY())}}
  persist();renderLive();liveRail()});
 /* --- кінець спеціальних рівнів --- */
