@@ -37,17 +37,22 @@ jobs:
         with: { gradle-version: '8.9' }
 
       - name: Ключ підпису (постійний — оновлення ставляться поверх)
-        env: { KS: '${{ secrets.VULYK_KEYSTORE_B64 }}' }
+        env: { PASS: '${{ secrets.VULYK_KEY_PASS }}' }
         run: |
-          if [ -n "$KS" ]; then echo "$KS" | base64 -d > $RUNNER_TEMP/vulyk.jks; echo "VULYK_KEYSTORE_FILE=$RUNNER_TEMP/vulyk.jks" >> $GITHUB_ENV; fi
+          if [ -n "$PASS" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/vulyk.jks.enc -out $RUNNER_TEMP/vulyk.jks -pass env:PASS
+            echo "VULYK_KEYSTORE_FILE=$RUNNER_TEMP/vulyk.jks" >> $GITHUB_ENV
+          else
+            echo "::warning::Немає секрету VULYK_KEY_PASS — APK підписано тимчасовим ключем"
+          fi
 
       - name: Збірка
         env:
           BUILD_NUMBER: ${{ github.run_number }}
           OTA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/main/web/
-          VULYK_KEYSTORE_PASSWORD: ${{ secrets.VULYK_KEYSTORE_PASSWORD }}
-          VULYK_KEY_ALIAS: ${{ secrets.VULYK_KEY_ALIAS }}
-          VULYK_KEY_PASSWORD: ${{ secrets.VULYK_KEY_PASSWORD }}
+          VULYK_KEYSTORE_PASSWORD: ${{ secrets.VULYK_KEY_PASS }}
+          VULYK_KEY_ALIAS: vulyk
+          VULYK_KEY_PASSWORD: ${{ secrets.VULYK_KEY_PASS }}
         run: |
           gradle -p android assembleRelease --no-daemon
           cp android/app/build/outputs/apk/release/app-release.apk Vulyk-1.0.${{ github.run_number }}.apk
