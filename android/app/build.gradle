@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+// Номер збірки й адреса оновлень приходять із GitHub Actions
+def buildNo = (System.getenv('BUILD_NUMBER') ?: '1').toInteger()
+def otaBase = System.getenv('OTA_BASE') ?: ''
+
+android {
+    namespace 'ua.avromanchuk.vulyk'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'ua.avromanchuk.vulyk'
+        minSdk 24
+        targetSdk 34
+        versionCode buildNo
+        versionName "1.0.${buildNo}"
+        buildConfigField 'String', 'OTA_BASE', "\"${otaBase}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            // Постійний ключ із секретів репозиторію — тоді нові версії ставляться поверх старих
+            def ks = System.getenv('VULYK_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('VULYK_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('VULYK_KEY_ALIAS')
+                keyPassword System.getenv('VULYK_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('VULYK_KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'webp', 'woff2' }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

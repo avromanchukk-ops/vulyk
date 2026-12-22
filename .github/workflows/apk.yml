@@ -1,0 +1,63 @@
+name: Вулик — збірка APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Маніфест для оновлень по повітрю
+        run: |
+          python3 tools/make_manifest.py ${{ github.run_number }}
+          if ! git diff --quiet -- web/manifest.json; then
+            git config user.name "github-actions"; git config user.email "actions@github.com"
+            git add web/manifest.json
+            git commit -m "Вулик: маніфест оновлень ${{ github.run_number }} [skip ci]"
+            git push
+          fi
+
+      - name: Файли гри всередину APK
+        run: |
+          mkdir -p android/app/src/main/assets
+          rm -rf android/app/src/main/assets/web
+          cp -r web android/app/src/main/assets/web
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+
+      - name: Ключ підпису (постійний — оновлення ставляться поверх)
+        env: { KS: '${{ secrets.VULYK_KEYSTORE_B64 }}' }
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > $RUNNER_TEMP/vulyk.jks; echo "VULYK_KEYSTORE_FILE=$RUNNER_TEMP/vulyk.jks" >> $GITHUB_ENV; fi
+
+      - name: Збірка
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+          OTA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/main/web/
+          VULYK_KEYSTORE_PASSWORD: ${{ secrets.VULYK_KEYSTORE_PASSWORD }}
+          VULYK_KEY_ALIAS: ${{ secrets.VULYK_KEY_ALIAS }}
+          VULYK_KEY_PASSWORD: ${{ secrets.VULYK_KEY_PASSWORD }}
+        run: |
+          gradle -p android assembleRelease --no-daemon
+          cp android/app/build/outputs/apk/release/app-release.apk Vulyk-1.0.${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with: { name: Vulyk-apk, path: 'Vulyk-*.apk' }
+
+      - name: Реліз для завантаження на телефон
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Вулик 1.0.${{ github.run_number }}
+          files: Vulyk-*.apk
