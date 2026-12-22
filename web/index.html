@@ -906,7 +906,7 @@ const cx=(c,r)=>OX+S*ux(c,r);
 const cy=(c,r)=>OY+S*uy(r);
 const rt=()=>TYPES[rnd(st.ty)];
 
-function show(id){SND.music(id==='game'?'game':'map');for(const s of['map','game','hive','work','squad','live'])$(s).hidden=s!==id;if(id==='map')openMap();if(id==='hive')openHive();if(id==='work')openWork();if(id==='squad')openSquad();if(id==='live')renderLive()}
+function show(id){SND.music(id==='game'?(st.g==='boss'?'boss':'game'):id==='hive'||id==='work'||id==='squad'?'hive':'map',id==='game'&&(st.g==='hornet'||st.g==='boss')?st.foe:null);for(const s of['map','game','hive','work','squad','live'])$(s).hidden=s!==id;if(id==='map')openMap();if(id==='hive')openHive();if(id==='work')openWork();if(id==='squad')openSquad();if(id==='live')renderLive()}
 
 /* ===== МАПА В ПЕРСПЕКТИВІ ===== */
 let mapCh=0,mapPg=0,bgFront='mbgA';
@@ -1031,72 +1031,147 @@ function floatAt(t,x,y){const f=document.createElement('div');f.className='flt';
 
 /* ===== РЕПЛІКИ З МІМІКОЮ ===== */
 let blinkT;
-/* ===== ЗВУК І МУЗИКА (Web Audio, усе синтезовано в грі — жодних файлів) ===== */
-const SND=(()=>{let ac=null,master,mus,sfx,noiseBuf,trk=null,want='off',timer=0,nextT=0,step=0,phrase=null,pi=0,bar=0;
- const S=()=>save.snd||(save.snd={music:1,sfx:1});
- function init(){if(ac)return true;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();
-  master=ac.createGain();master.gain.value=0.9;master.connect(ac.destination);
-  const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(master);
-  mus=ac.createGain();mus.gain.value=S().music?0.16:0;mus.connect(comp);sfx=ac.createGain();sfx.gain.value=S().sfx?0.55:0;sfx.connect(comp);
-  noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return true}
- const now=()=>ac.currentTime;
- function env(g,t,a,peak,dec,sus=0.0001){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(Math.max(sus,0.0001),t+a+dec)}
- function tone(f,t,dur,{type='sine',vol=.3,a=.005,to=null,out=sfx,detune=0}={}){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);o.detune.value=detune;env(g,t,a,vol,dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+a+dur+.05)}
- function noise(t,dur,{vol=.2,type='bandpass',f=1200,q=1,to=null,out=sfx}={}){const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(to)fl.frequency.exponentialRampToValueAtTime(to,t+dur);fl.Q.value=q;env(g,t,.004,vol,dur);s.connect(fl);fl.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
- /* лад: ре дорійський (народне звучання) */
- const D=[293.66,329.63,349.23,392,440,493.88,523.25],deg=(n,o=0)=>D[((n%7)+7)%7]*Math.pow(2,Math.floor(n/7)+o);
- function pluck(f,t,vol=.12,out=sfx){tone(f,t,.55,{type:'triangle',vol,a:.003,out});tone(f*2,t,.25,{type:'sine',vol:vol*.4,a:.002,out});noise(t,.03,{vol:vol*.5,f:f*4,q:3,out})}
- function sop(f,t,dur,vol=.5){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
-  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;lfo.frequency.value=5.4;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.006,t+Math.min(.25,dur*.6));
-  lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);const g2=ac.createGain();g2.gain.value=.12;o2.connect(g2);g2.connect(g);o.connect(g);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol*.85,t+Math.max(.05,dur-.06));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.08);g.connect(mus);
-  for(const x of[o,o2,lfo]){x.start(t);x.stop(t+dur+.12)}noise(t,.06,{vol:vol*.08,f:f*3,q:2,out:mus})}
- function kick(t,vol=.5){tone(120,t,.18,{type:'sine',vol,a:.002,to:48,out:mus});noise(t,.04,{vol:vol*.15,type:'lowpass',f:800,out:mus})}
- /* мелодії: [ступінь, довжина у восьмих] — власні наспіви у народному дусі */
- const MAP=[[[4,2],[5,1],[4,1],[3,2],[2,2],[1,3],[2,1],[0,4]],[[0,1],[1,1],[2,2],[4,2],[3,1],[2,1],[1,2],[2,4],[-1,2]],[[4,3],[6,1],[5,2],[4,2],[3,2],[4,1],[3,1],[2,4]],[[2,2],[3,1],[4,1],[5,2],[4,2],[2,2],[1,1],[0,1],[0,4]]];
- const GAME=[[[0,1],[2,1],[4,1],[4,1],[5,1],[4,1],[2,2],[3,1],[3,1],[2,1],[1,1],[0,2],[0,2]],[[4,1],[4,1],[5,1],[6,1],[7,2],[6,1],[5,1],[4,2],[2,2],[4,4]],[[2,1],[3,1],[4,1],[2,1],[3,1],[1,1],[2,2],[1,1],[0,1],[-1,1],[1,1],[0,4]],[[7,1],[6,1],[5,1],[4,1],[5,2],[4,2],[3,1],[2,1],[3,1],[1,1],[0,4]]];
- const CH=[[0,4],[-1,3],[3,0],[4,1]]; /* акорди бандури: Dm, C, G, A */
- const TR={map:{bpm:76,ph:MAP,drum:false,drone:true},game:{bpm:104,ph:GAME,drum:true,drone:false}};
- let droneN=null;
- function drone(on){if(!ac)return;if(on&&!droneN){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.frequency.value=73.42;o2.frequency.value=110;o.type=o2.type='sine';g.gain.value=0;g.gain.linearRampToValueAtTime(.18,now()+2);o.connect(g);o2.connect(g);g.connect(mus);o.start();o2.start();droneN={o,o2,g}}
-  if(!on&&droneN){const d=droneN;droneN=null;d.g.gain.linearRampToValueAtTime(0,now()+1);setTimeout(()=>{try{d.o.stop();d.o2.stop()}catch(e){}},1200)}}
- function sched(){if(!trk||ac.state!=='running')return;const T=TR[trk],e8=60/T.bpm/2;
-  while(nextT<now()+.35){if(!phrase||pi>=phrase.length){phrase=T.ph[(Math.random()*T.ph.length)|0];pi=0;bar++}
-   const[n,len]=phrase[pi++],t=nextT,dur=len*e8;if(!(bar%4===0&&pi===1&&Math.random()<.3))sop(deg(n,0),t,dur*.92,trk==='game'?.42:.36);
-   const beats=len;for(let b=0;b<beats;b++){const tt=t+b*e8,s8=step+b;if(s8%4===0){const c=CH[((s8/8)|0)%4];pluck(deg(c[0],-1),tt,.10,mus);pluck(deg(c[1],-1),tt+.02,.07,mus);pluck(deg(c[0]+2,-1),tt+.04,.06,mus)}
-    if(T.drum&&s8%2===0)kick(tt,s8%4===0?.42:.22)}
-   step+=len;nextT+=dur}}
- function music(k){want=k;if(!ac||!S().music){trk=null;drone(false);return}if(trk===k)return;trk=k==='off'?null:k;phrase=null;nextT=now()+.15;step=0;drone(trk?TR[trk].drone:false);clearInterval(timer);if(trk)timer=setInterval(sched,60)}
- function unlock(){if(!init())return;if(ac.state==='suspended')ac.resume();if(want!=='off'&&!trk)music(want)}
- addEventListener('pointerdown',unlock,{capture:true});
- document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
- const P=fn=>(...a)=>{if(!ac||!S().sfx||ac.state!=='running')return;try{fn(now(),...a)}catch(e){}};
- const api={music,unlock,
-  set(kind,on){S()[kind]=on?1:0;persist();if(!ac)return;if(kind==='music'){mus.gain.value=on?.16:0;if(on){const w=want;want='off';trk=null;music(w)}else{trk=null;drone(false)}}else sfx.gain.value=on?.55:0},
-  tap:P(t=>{noise(t,.03,{vol:.25,f:2600,q:2});tone(880,t,.05,{vol:.08})}),
-  swap:P(t=>noise(t,.16,{vol:.22,f:500,to:2200,q:.8})),
-  bad:P(t=>{tone(220,t,.09,{type:'triangle',vol:.18});tone(196,t+.1,.14,{type:'triangle',vol:.18})}),
-  match:P((t,combo=1,n=3)=>{const b=Math.min(9,combo-1)*1;for(let i=0;i<Math.min(3,1+(n>4?2:n>3?1:0));i++)pluck(deg(b+i*2,1),t+i*.05,.16);noise(t,.08,{vol:.08,f:3000,q:1})}),
-  special:P(t=>{[0,2,4,7].forEach((d,i)=>tone(deg(d,1),t+i*.06,.25,{type:'triangle',vol:.14}))}),
-  bomb:P(t=>{tone(140,t,.45,{type:'sine',vol:.5,to:40});noise(t,.4,{vol:.35,type:'lowpass',f:900,to:150})}),
-  line:P(t=>{tone(400,t,.3,{type:'sawtooth',vol:.07,to:1800});noise(t,.3,{vol:.14,f:800,to:5000,q:2})}),
-  magic:P(t=>{for(let i=0;i<8;i++)tone(deg(i,1),t+i*.04,.3,{vol:.1})}),
-  thread:P(t=>{noise(t,.05,{vol:.35,f:4200,q:6});tone(1300,t,.06,{type:'square',vol:.04,to:600})}),
-  crack:P(t=>{for(let i=0;i<3;i++)noise(t+i*.035,.05,{vol:.3,type:'highpass',f:2500});tone(180,t,.12,{type:'triangle',vol:.1,to:90})}),
-  drop:P(t=>tone(900,t,.18,{vol:.22,to:380})),
-  coin:P(t=>{tone(1318,t,.12,{type:'triangle',vol:.14});tone(1975,t+.07,.22,{type:'triangle',vol:.12})}),
-  hit:P(t=>{tone(160,t,.2,{type:'square',vol:.08,to:70});noise(t,.12,{vol:.3,type:'lowpass',f:1400})}),
-  foe:P(t=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.value=150;l.frequency.value=28;lg.gain.value=20;l.connect(lg);lg.connect(o.frequency);const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;env(g,t,.05,.12,.6);o.connect(f);f.connect(g);g.connect(sfx);o.start(t);l.start(t);o.stop(t+.7);l.stop(t+.7)}),
-  buzz:P(t=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=230;l.frequency.value=9;lg.gain.value=14;l.connect(lg);lg.connect(o.frequency);f.type='bandpass';f.frequency.value=700;f.Q.value=1.5;env(g,t,.08,.08,.45);o.connect(f);f.connect(g);g.connect(sfx);o.start(t);l.start(t);o.stop(t+.6);l.stop(t+.6)}),
-  blip:P(t=>tone(deg(4,1),t,.07,{type:'triangle',vol:.06})),
-  star:P((t,i=0)=>{tone(deg(4+i*2,1),t,.5,{type:'triangle',vol:.16});tone(deg(4+i*2,2),t,.3,{vol:.06})}),
-  chest:P(t=>{noise(t,.2,{vol:.2,f:300,q:.7});[0,2,4,6,7,9].forEach((d,i)=>tone(deg(d,1),t+.15+i*.07,.35,{type:'triangle',vol:.12}))}),
-  win:P(t=>{const m=[[0,1],[2,1],[4,1],[7,3]];let x=t;for(const[d,l]of m){tone(deg(d,1),x,l*.16,{type:'triangle',vol:.2});tone(deg(d,0),x,l*.16,{vol:.08});x+=l*.13}pluck(deg(0),x,.2);pluck(deg(4),x+.03,.15)}),
-  lose:P(t=>{[4,3,2,0].forEach((d,i)=>tone(deg(d,0),t+i*.18,.28,{type:'triangle',vol:.16}))})};
- return api})();
+/* ===== ЗВУК (Web Audio, усе синтезовано — жодних аудіофайлів) =====
+   Три шари: мелодії, життя вулика (гудіння, бджоли, пташки), звуки гри й голоси. */
+const SND=(()=>{
+let ac=null,mus,amb,sfx,verb,nb,bw,want='map',scene=null,foe=null,style0=null,tm=0;
+const S=()=>{const s=save.snd||(save.snd={});for(const k of['music','amb','sfx'])s[k]??=1;if(!STY[s.style])s.style='mix';return s};
+const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],now=()=>ac.currentTime,hz=m=>440*2**((m-69)/12);
+const STY={mix:{n:'Усе по черзі',lead:['flute','bell','kal']},skr:{n:'Музична скринька',lead:['bell']},sop:{n:'Сопілка',lead:['flute']},kal:{n:'Калімба',lead:['kal']}};
+const VOL={music:.5,amb:.5,sfx:.6};
+/* ----- мелодії: нота:тривалість у долях, «-» — пауза ----- */
+const TUNES={
+ lypa:{bpm:104,bar:3,ch:'G Em C D G Em D G C G Am Em C G D D',mel:'B4 D5 G5|F#5 E5:2|E5 G5 E5|D5:3|B4 D5 G5|B5 G5:2|A5 G5:.5 E5:.5 F#5|G5:3|E5:1.5 D5:.5 C5|D5 B4:2|C5:1.5 B4:.5 A4|B4:3|E5 G5 C6|B5 G5:2|A5 F#5 E5|D5:3'},
+ rosa:{bpm:176,bar:6,ch:'D G D A Bm G A D G D Em A G D A D',mel:'F#5:2 A5 D6:3|B5:2 A5 G5:3|F#5:2 G5 A5:3|E5:6|F#5:2 A5 D6:3|B5:2 D6 B5:3|A5:2 G5 E5:3|D5:6|G5:2 B5 D6:3|A5:2 F#5 D5:3|G5:2 F#5 E5:3|C#5:2 E5 A5:3|B5:2 A5 G5:3|F#5:2 A5 F#5:3|E5:2 F#5 E5:3|D5:6'},
+ tanok:{bpm:112,bar:4,ch:'C Am F G C Am G C F C Dm G F C G C',mel:'G5:.5 E5:.5 G5 C6 -|A5:.5 G5:.5 E5 C5 -|F5:.5 G5:.5 A5 F5 -|G5:1.5 F5:.5 D5:2|G5:.5 E5:.5 G5 C6 -|B5:.5 C6:.5 A5 E5 -|F5:.5 A5:.5 G5:.5 F5:.5 D5 B4|C5:3 -|A5 C6 A5:.5 G5:.5 F5|G5 E5 C5:2|F5 A5 F5:.5 E5:.5 D5|D5 G5 B4:2|A5:.5 A5:.5 C6 A5 -|G5:.5 G5:.5 C6 G5 -|F5:.5 E5:.5 D5:.5 E5:.5 F5 D5|C5:3 -'},
+ kolys:{bpm:80,bar:3,ch:'F Dm Bb C F Dm C F Bb F Gm Dm Bb F C F',mel:'A5:2 C6|A5:2 F5|D5 F5 Bb5|G5:3|A5:2 C6|D6 C6 A5|G5 A5 E5|F5:3|Bb5 D6 Bb5|A5:2 F5|G5 Bb5 G5|F5:2 D5|D5 F5 G5|A5:3|G5:2 E5|F5:3'},
+ shershen:{bpm:108,bar:4,ch:'Am E Am E Dm Am E Am',mel:'A4:.5 -:.5 C5:.5 -:.5 E5:.5 D#5:.5 E5|G#4:.5 -:.5 B4:.5 -:.5 E5 -|A4:.5 -:.5 C5:.5 -:.5 E5:.5 F5:.5 E5|D5:.5 C5:.5 B4:.5 A4:.5 G#4 -|F5:.5 -:.5 D5:.5 -:.5 A5:.5 G5:.5 F5|E5:.5 -:.5 C5:.5 -:.5 A4 -|B4:.5 C5:.5 D5:.5 B4:.5 G#4 E5|A4:2 -:2'}};
+const SCN={map:['lypa','rosa'],hive:['kolys','lypa'],game:['tanok','rosa'],boss:['shershen','tanok']};
+const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},nn=s=>PC[s[0]]+(s[1]==='#'?1:s[1]==='b'?-1:0),
+ midi=s=>nn(s)+12*(+s.at(-1)+1),chord=s=>{const r=nn(s),b=r>7?48+r:60+r;return[b-12,b,b+(s.at(-1)==='m'?3:4),b+7]};
+for(const T of Object.values(TUNES)){T.ch=T.ch.split(' ').map(chord);T.ev=[];
+ T.mel.split('|').forEach((b,i)=>{let p=i*T.bar;for(const x of b.split(' ')){const[n,d='1']=x.split(':');if(n!=='-')T.ev.push({p,m:midi(n),d:+d});p+=+d}});T.len=T.ch.length*T.bar}
+/* ----- основа ----- */
+function init(){if(ac)return true;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();
+ const cmp=ac.createDynamicsCompressor(),lp=flt('lowpass',7500,.3),hp=flt('highpass',95,.3);cmp.threshold.value=-16;cmp.ratio.value=3;cmp.attack.value=.01;lp.connect(hp).connect(cmp).connect(ac.destination);
+ verb=ac.createConvolver();const L=ac.sampleRate*1.8|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){y+=.35*((Math.random()*2-1)-y);d[i]=y*(1-i/L)**3}}verb.buffer=ir;verb.connect(lp);
+ const bus=(k,w)=>{const g=gain(S()[k]?VOL[k]:0),x=gain(w);g.connect(lp);g.connect(x).connect(verb);return g};
+ mus=bus('music',.45);amb=bus('amb',.2);sfx=bus('sfx',.22);
+ nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ bw=ac.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.75,.42,.3,.16,.09,.05]));return true}
+function gain(v){const g=ac.createGain();g.gain.value=v;return g}
+function flt(t,f,q){const x=ac.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x}
+function pan(v,o){if(!ac.createStereoPanner)return o;const p=ac.createStereoPanner();p.pan.value=v;p.connect(o);return p}
+function note(type,f,t,a,v,d,o,to){const x=ac.createOscillator(),g=gain(0);x.type=type;x.frequency.setValueAtTime(f,t);if(to)x.frequency.exponentialRampToValueAtTime(to,t+a+d*.7);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(0,t+a,d/4);x.connect(g).connect(o);x.start(t);x.stop(t+a+d*1.6)}
+function hiss(t,d,v,f,q,o,to,type='bandpass'){const s=ac.createBufferSource(),x=flt(type,f,q),g=gain(0);s.buffer=nb;s.loop=true;x.frequency.setValueAtTime(f,t);if(to)x.frequency.exponentialRampToValueAtTime(to,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.02,d*.3));g.gain.setTargetAtTime(0,t+d*.35,d/4);s.connect(x).connect(g).connect(o);s.start(t,Math.random()*.9);s.stop(t+d*1.7)}
+/* ----- інструменти ----- */
+const I={
+ bell(m,t,d,v,o){const f=hz(m);note('sine',f,t,.004,v*.8,1.7,o);note('sine',f*2,t,.003,v*.22,.9,o);note('sine',f*4.1,t,.002,v*.07,.25,o)},
+ kal(m,t,d,v,o){const f=hz(m);note('sine',f,t,.005,v,1,o);note('triangle',f*2,t,.003,v*.14,.35,o);note('sine',f*5.4,t,.002,v*.06,.09,o)},
+ harp(m,t,d,v,o){const f=hz(m);note('triangle',f,t,.006,v*.8,1.3,o);note('sine',f*2,t,.004,v*.2,.6,o)},
+ flute(m,t,d,v,o){const f=hz(m),x=ac.createOscillator(),y=ac.createOscillator(),l=ac.createOscillator(),lg=gain(0),yg=gain(.13),g=gain(0),e=t+Math.max(.16,d*.94);y.type='triangle';x.frequency.setValueAtTime(f*.988,t);x.frequency.linearRampToValueAtTime(f,t+.05);y.frequency.value=f*2;l.frequency.value=4.8;
+  lg.gain.setValueAtTime(0,t+.2);lg.gain.linearRampToValueAtTime(f*.0035,t+.6);l.connect(lg).connect(x.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.62,t+.055);g.gain.linearRampToValueAtTime(v*.5,e-.05);g.gain.setTargetAtTime(0,e-.05,.06);
+  x.connect(g);y.connect(yg).connect(g);g.connect(o);for(const n of[x,y,l]){n.start(t);n.stop(e+.4)}hiss(t,.09,v*.1,f*2,2,o)},
+ pizz(m,t,d,v,o){const f=hz(m);note('triangle',f,t,.004,v,.32,o);note('sine',f*2,t,.003,v*.2,.14,o)}};
+/* ----- програвач: мелодія → повтор з іншим тембром → тиша, коли чути лише вулик ----- */
+let P=null,ord=0,cur=[55,67,71,74];
+function start(){const k=pick([0,1]),L=SCN[scene];ord=k%L.length;P=load(now()+.5)}
+function load(t){return{T:TUNES[SCN[scene][ord]],t0:t,pass:0,i:0,b:0}}
+function sched(){if(!P||ac.state!=='running')return;const T=P.T,q=60/T.bpm,lim=now()+.5,st=STY[S().style],sneaky=T===TUNES.shershen;
+ if(P.t0<now()-2)P=load(now()+.3);
+ while(P&&P.b<T.ch.length&&P.t0+P.b*T.bar*q<lim){const c=T.ch[P.b],t=P.t0+P.b*T.bar*q,full=P.pass%2;setTimeout(()=>cur=c,Math.max(0,(t-now())*1000));
+  const pat=T.bar===3?[[0,0,1],[1,2,.6],[2,3,.6]].concat(full?[[1.5,3,.4],[2.5,2,.4]]:[]):T.bar===6?[[0,0,1],[2,2,.55],[3,3,.7],[5,2,.45]]:[[0,0,1],[1.5,2,.5],[2,3,.6]].concat(full?[[3.5,1,.45]]:[]);
+  for(const[p,k,v]of pat)I[sneaky?'pizz':'harp'](c[k]+(k?0:12),t+p*q+R(0,.014),1,.13*v*R(.85,1.1),mus);P.b++}
+ while(P.i<T.ev.length&&P.t0+T.ev[P.i].p*q<lim){const e=T.ev[P.i++],t=P.t0+e.p*q+R(0,.012),ld=sneaky?'pizz':st.lead[(P.pass+ord)%st.lead.length],up=P.pass%2&&ld==='bell'&&e.m<76?12:0;
+  I[ld](e.m+up,t,e.d*q,.27*R(.85,1.05)*(e.p%T.bar?.88:1),mus);
+  if(P.pass%2&&e.d*q>.45&&!sneaky){const c=T.ch[e.p/T.bar|0].slice(1).map(m=>{while(m<e.m-9)m+=12;return m}).filter(m=>m<e.m-2);if(c.length)I.bell(Math.max(...c),t+.02,1,.07,mus)}}
+ if(P.i>=T.ev.length&&P.b>=T.ch.length){const end=P.t0+T.len*q;if(P.pass<1)P={...P,t0:end,pass:1,i:0,b:0};else{ord=(ord+1)%SCN[scene].length;P=load(end+R(5,9))}}}
+/* ----- життя вулика ----- */
+let hum=null,nextBee=0,nextBird=0,nextFoe=0,nextSwell=0;
+const HUM={hive:.15,map:.05,game:.035,boss:.03};
+function humOn(){const g=gain(0),f=flt('lowpass',1100,.4),src=[];f.connect(g).connect(amb);
+ for(let i=0;i<7;i++){const x=ac.createOscillator(),l=ac.createOscillator(),lg=gain(R(2,5)),v=gain(.16),a=ac.createOscillator(),ag=gain(.09);x.setPeriodicWave(bw);x.frequency.value=[196,208,221,233,239,247,262][i];l.frequency.value=R(.13,.5);a.frequency.value=R(.07,.3);l.connect(lg).connect(x.frequency);a.connect(ag).connect(v.gain);x.connect(v).connect(pan((i-3)/4,f));for(const n of[x,l,a])n.start();src.push(x,l,a)}
+ hum={g,src};nextSwell=0}
+function humOff(){if(!hum)return;const h=hum;hum=null;h.g.gain.setTargetAtTime(0,now(),.4);setTimeout(()=>h.src.forEach(x=>x.stop()),2500)}
+/* бджола пролітає: зліва направо чи навпаки, ближче-далі, з ефектом Доплера */
+function bee(t,o,{f=R(215,265),d=R(1.5,2.8),v=.16,dir=pick([1,-1])}={}){const x=ac.createOscillator(),g=gain(0),lp=flt('lowpass',600,.6),w=ac.createOscillator(),wg=gain(f*.02),p=ac.createStereoPanner?ac.createStereoPanner():gain(1);x.setPeriodicWave(bw);
+ x.frequency.setValueAtTime(f*1.05,t);for(let k=1;k<=6;k++)x.frequency.linearRampToValueAtTime(f*(1.05-.12*k/6+R(-.025,.025)),t+d*k/6);w.frequency.value=R(9,14);w.connect(wg).connect(x.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.25,t+d*.25);g.gain.linearRampToValueAtTime(v,t+d*.5);g.gain.linearRampToValueAtTime(v*.25,t+d*.75);g.gain.linearRampToValueAtTime(0,t+d);
+ lp.frequency.setValueAtTime(600,t);lp.frequency.linearRampToValueAtTime(2200,t+d*.5);lp.frequency.linearRampToValueAtTime(600,t+d);if(p.pan){p.pan.setValueAtTime(-.9*dir,t);p.pan.linearRampToValueAtTime(.9*dir,t+d)}
+ x.connect(lp).connect(g).connect(p).connect(o);x.start(t);w.start(t);x.stop(t+d+.05);w.stop(t+d+.05)}
+function bird(t){const o=pan(R(-.8,.8),amb),f=R(2500,3300),n=2+(Math.random()*3|0);for(let i=0;i<n;i++)note('sine',f*R(.95,1.1),t+i*R(.13,.18),.02,.035,.12,o,f*pick([1.25,.85]))}
+function life(){if(!hum||ac.state!=='running')return;const t=now(),hv=scene==='hive';
+ if(t>nextSwell){nextSwell=t+R(3,6);hum.g.gain.setTargetAtTime(HUM[scene]*R(.45,1),t,1.4)}
+ if(t>nextBee){if(nextBee)bee(t,amb,{v:hv?.17:.12});nextBee=t+(hv?R(5,11):R(9,20))}
+ if(t>nextBird){if(nextBird&&scene==='map')bird(t);nextBird=t+R(9,22)}
+ if(t>nextFoe){if(nextFoe&&foe&&(scene==='game'||scene==='boss'))voice(foe,t,.45);nextFoe=t+R(14,26)}}
+/* ----- голоси: кожен персонаж «говорить» своїм тембром ----- */
+const PAL={lipa:76,zhalka:72,viskunya:69,mandrivka:74,queen:67};
+const KIND={hornet:['buz',172],wasp:['prop',205],gudz:['buz',156],zhuzh:['buz',188],king:['buz',145],tick:['tik',1500],varroa:['tik',950],moth:['fl',700],bear:['mm',205],medoliub:['mm',180],spider:['str',64],teneta:['str',59],beetle:['tok',420],mouse:['sq',1500],frog:['kva',190],beeeater:['tw',2300],zelena:['tw',1800],waxworm:['yam',300],bublyk:['tik',2100]};
+const V={
+ buz(f,t,v,o){const x=ac.createOscillator(),g=gain(0),l=flt('lowpass',950,.8),d=R(.13,.2);x.setPeriodicWave(bw);x.frequency.setValueAtTime(f*R(.94,1.05),t);x.frequency.linearRampToValueAtTime(f*R(1.05,1.22),t+d*.4);x.frequency.linearRampToValueAtTime(f*.92,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.linearRampToValueAtTime(v*.7,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);x.connect(l).connect(g).connect(o);x.start(t);x.stop(t+d+.02)},
+ prop(f,t,v,o){for(let i=0;i<3;i++)V.buz(f*(1+i*.05),t+i*.055,v*.5,o)},
+ tik(f,t,v,o){note('sine',f*R(.9,1.15),t,.002,v*.8,.05,o,f*.7);note('sine',f*1.3,t+.06,.002,v*.5,.04,o)},
+ fl(f,t,v,o){for(let i=0;i<4;i++)hiss(t+i*.042,.04,v*2.6,f*R(.8,1.3),1.2,o)},
+ mm(f,t,v,o){const k=R(.94,1.12);note('triangle',f*k,t,.05,v*.9,.24,o,f*k*.88);note('sine',f*k*3,t,.05,v*.3,.2,o,f*k*2.7)},
+ str(m,t,v,o){const n=m+pick([0,1,3,6]);note('triangle',hz(n),t,.004,v*.8,.3,o,hz(n+.7));note('sine',hz(n+12),t,.004,v*.25,.18,o)},
+ tok(f,t,v,o){note('sine',f*R(.85,1.15),t,.002,v*1.1,.07,o,f*.75);hiss(t,.02,v*.4,f*3,2,o)},
+ sq(f,t,v,o){note('sine',f*R(.9,1.15),t,.012,v*.5,.1,o,f*R(1.25,1.5))},
+ kva(f,t,v,o){for(let i=0;i<4;i++)note('triangle',f*(1+i*.07),t+i*.03,.006,v*(.6+i*.13),.05,o,f*1.5);note('sine',f*3.4,t+.02,.03,v*.22,.12,o,f*4.2)},
+ tw(f,t,v,o){note('sine',f*R(.95,1.1),t,.01,v*.4,.09,o,f*1.35);note('sine',f*1.3,t+.08,.01,v*.3,.08,o,f*.95)},
+ yam(f,t,v,o){hiss(t,.05,v*.7,f*2.4,3,o,f*1.4);note('sine',f,t+.02,.02,v*.6,.1,o,f*1.4)},
+ bee(m,t,v,o){const f=hz(m+pick([0,2,4,5,7])-5);note('triangle',f,t,.016,v*.6,.11,o,f*R(1.03,1.1));note('sine',f*2,t,.02,v*.2,.09,o)}};
+function voice(w,t,v=1,o=sfx){const K=KIND[w];const n=v===1?1:3;for(let i=0;i<n;i++)K?V[K[0]](K[1],t+i*R(.17,.23),.2*v,pan(.35,o)):V.bee(PAL[w]||71,t+i*.13,.13*v,o)}
+/* ----- звуки гри ----- */
+const G=fn=>(...a)=>{if(ac&&S().sfx&&ac.state==='running')fn(now()+.005,...a)};
+const tone=i=>{const c=cur.slice(1);return c[i%3]+12*(1+(i/3|0))};
+const duck=(t,d)=>{if(!S().music)return;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(VOL.music*.25,t,.08);mus.gain.setTargetAtTime(VOL.music,t+d,.5)};
+let lastHurt=0;
+const ATK={
+ web(t){for(let i=0;i<6;i++)note('triangle',hz(81-i*2),t+i*.055,.004,.09,.22,sfx);hiss(t,.35,.05,3500,2,sfx,1200)},
+ tick(t){for(let i=0;i<7;i++)V.tik(1500+i*60,t+i*.065,.12,pan(.6-i*.2,sfx))},
+ move(t){hiss(t,.3,.14,500,1.2,sfx,2600);note('sine',900,t+.2,.01,.12,.18,sfx,380)},
+ charge(t){for(let i=0;i<5;i++)V.tok(620-i*40,t+i*.07,.13,sfx);note('sine',760,t+.38,.01,.1,.16,sfx,420)},
+ moss(t){for(let i=0;i<4;i++)note('sine',R(260,420),t+i*.08,.015,.14,.1,sfx,R(500,760))},
+ film(t){hiss(t,.4,.11,900,3,sfx,350);note('sine',320,t+.1,.05,.12,.3,sfx,210)},
+ seal(t){hiss(t,.08,.12,700,1,sfx);note('sine',240,t,.004,.26,.16,sfx,150);note('sine',520,t+.09,.004,.1,.1,sfx,390)}};
+const api={STY,
+ music(k,f){want=k;foe=f||null;nextFoe=0;if(ac)apply()},
+ unlock(){if(!init())return;if(ac.state!=='running'&&!document.hidden)ac.resume();apply()},
+ restart(){scene=null;if(ac)apply()},
+ set(k,on){S()[k]=on?1:0;persist();if(!ac)return;({music:mus,amb,sfx})[k].gain.setTargetAtTime(on?VOL[k]:0,now(),.05);if(k!=='sfx')api.restart()},
+ say:G((t,w)=>voice(w,t)),call:G((t,w)=>voice(w,t,.9)),
+ attack:G((t,k)=>(ATK[k]||ATK.seal)(t)),
+ tap:G(t=>note('sine',620,t,.004,.13,.07,sfx,480)),
+ pick:G(t=>note('sine',hz(tone(2)),t,.004,.1,.12,sfx)),
+ swap:G(t=>{hiss(t,.14,.2,600,.8,sfx,1700)}),
+ bad:G(t=>{note('sine',330,t,.008,.16,.1,sfx,300);note('sine',277,t+.11,.008,.16,.14,sfx,240)}),
+ match:G((t,c=1,n=3)=>{const b=Math.min(6,c-1);hiss(t,.06,.06,1400,1,sfx);for(let i=0;i<Math.min(5,n);i++)I.kal(tone(b+i),t+i*.045,1,.2-i*.02,sfx)}),
+ special:G(t=>{for(let i=0;i<6;i++)I.bell(tone(i+1),t+i*.05,1,.09,sfx)}),
+ bomb:G(t=>{note('sine',210,t,.006,.42,.3,sfx,85);hiss(t,.28,.15,900,.6,sfx,220,'lowpass');for(let i=0;i<4;i++)note('sine',R(420,700),t+.12+i*.06,.008,.09,.09,sfx,R(800,1100))}),
+ line:G(t=>{hiss(t,.32,.12,700,1.4,sfx,3200);bee(t,sfx,{f:300,d:.55,v:.16,dir:1})}),
+ magic:G(t=>{for(let i=0;i<9;i++)I.bell(tone(i%7),t+i*.045,1,.07,sfx)}),
+ thread:G(t=>{hiss(t,.045,.2,2600,3,sfx);note('triangle',740,t,.002,.14,.14,sfx,520)}),
+ crack:G(t=>{for(let i=0;i<3;i++)hiss(t+i*.035,.03,.17,R(1500,2600),3,sfx);note('sine',460,t,.003,.1,.08,sfx,300)}),
+ drop:G(t=>{note('sine',420,t,.01,.2,.12,sfx,880);I.bell(tone(4),t+.1,1,.11,sfx)}),
+ hurt:G((t,w)=>{note('sine',190,t,.005,.24,.13,sfx,110);if(t-lastHurt>.9){lastHurt=t;const K=KIND[w];if(K)V[K[0]](K[1]*(K[0]==='str'?1.1:1.3),t+.07,.19,pan(.35,sfx))}}),
+ bees:G(t=>{for(let i=0;i<4;i++)bee(t+i*.22,sfx,{v:.13,d:R(1.1,1.9),f:225+i*17})}),
+ chest:G(t=>{note('sine',180,t,.02,.16,.18,sfx,260);hiss(t,.16,.05,600,3,sfx,1100);for(let i=0;i<8;i++)I.bell(tone(i%7)+(i>6?12:0),t+.25+i*.065,1,.1,sfx)}),
+ win:G(t=>{duck(t,2.6);[[67,0],[71,.14],[74,.28],[79,.42],[76,.7],[79,.84],[83,1.12]].forEach(([m,p])=>{I.kal(m,t+p,1,.2,sfx);I.bell(m+12,t+p,1,.06,sfx)});[55,62,67,71].forEach((m,i)=>I.harp(m,t+1.12+i*.05,1,.12,sfx));for(let i=0;i<3;i++)bee(t+.5+i*.3,sfx,{v:.1})}),
+ lose:G(t=>{duck(t,2.2);[[76,0],[74,.26],[72,.52],[67,.86]].forEach(([m,p])=>I.flute(m,t+p,p>.8?.7:.24,.2,sfx));[48,55,64].forEach((m,i)=>I.harp(m+12,t+.86+i*.06,1,.12,sfx))})};
+function apply(){const st=S().style;if(scene!==want||style0!==st){scene=want;style0=st;P=null;if(S().music)start();nextSwell=0}
+ if(S().amb&&!hum)humOn();if(!S().amb)humOff();if(!tm)tm=setInterval(()=>{sched();life()},120)}
+addEventListener('pointerdown',api.unlock,true);addEventListener('pointerup',api.unlock,true);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+return api})();
 
 document.addEventListener('click',e=>{if(e.target.closest('button,.btn,.rb,.node'))SND.tap()},true);
 
+async function musPicker(){const c=save.snd,off=!c.music;
+ const v=await modal('<h2>Звук</h2><p>Торкнись мелодії, щоб послухати. Обране зберігається одразу.</p>',[...Object.entries(SND.STY).map(([k,o])=>[(!off&&c.style===k?'✓ ':'')+o.n,'soft',k]),[(off?'✓ ':'')+'Без музики','soft','off'],['Гудіння й бджоли: '+(c.amb?'так':'ні'),'alt','amb'],['Голоси і звуки: '+(c.sfx?'так':'ні'),'alt','sfx'],['Готово','',0]]);
+ if(!v)return;if(v==='amb'||v==='sfx')SND.set(v,!c[v]);else{if(v!=='off')c.style=v;SND.set('music',v!=='off')}return musPicker()}
 const DLG={dA:'Льон і вишитий хрестик',dB:'Фетр і стібок',dC:'В\'язаний край'};
 async function dlgPicker(){const v=await modal('<h2>Вигляд діалогів</h2><p>Обери, як виглядатиме віконце розмов.</p>',[...Object.entries(DLG).map(([k,n])=>[(save.dlg||'dA')===k?'✓ '+n:n,'soft',k]),['Готово','',0]]);
  if(!v)return;save.dlg=v;persist();await talk([['lipa','Ось так тепер виглядатимуть наші розмови!','joy']]);dlgPicker()}
@@ -1106,13 +1181,13 @@ function talk(lines){return new Promise(res=>{if(!lines||!lines.length)return re
   if(typing){typing.finish();return}
   if(i>=lines.length){clearTimeout(blinkT);t.hidden=true;t.onclick=null;return res()}
   const[w,s,emo]=lines[i++],W=WHO[w],base=emo?EMO[emo]:0;
-  t.className='screen '+(save.dlg||'dA')+(w==='nar'?' nar':W.foe?' right':'');if(W.foe&&i===1)SND.foe();faceBg(fc,W.face);fc.dataset.base=base;
+  t.className='screen '+(save.dlg||'dA')+(w==='nar'?' nar':W.foe?' right':'');SND.say(w);faceBg(fc,W.face);fc.dataset.base=base;
   fc.style.transform=W.foe?'scaleX(-1)':'';$('tWho').textContent=W.n;
   const chars=Array.from(s);let k=0;$('tTxt').textContent='';$('tNext').style.visibility='hidden';
   frame(fc,emo?base:8);let timer;
   const end=()=>{clearTimeout(timer);$('tTxt').textContent=s;frame(fc,base);$('tNext').style.visibility='';typing=null;idle()};
   typing={finish:end};clearTimeout(blinkT);
-  const tick=()=>{if(k>=chars.length)return end();const c=chars[k++];$('tTxt').textContent+=c;if(k%3===1&&c.trim())SND.blip();frame(fc,mouthFor(c));timer=setTimeout(tick,/[.,!?…—]/.test(c)?150:34)};
+  const tick=()=>{if(k>=chars.length)return end();const c=chars[k++];$('tTxt').textContent+=c;if(k%4===0&&c.trim()&&w!=='nar')SND.say(w);frame(fc,mouthFor(c));timer=setTimeout(tick,/[.,!?…—]/.test(c)?150:34)};
   timer=setTimeout(tick,emo?380:160)};
  t.hidden=false;t.onclick=step;step()})}
 
@@ -1139,12 +1214,12 @@ const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scro
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
 async function settings(){
-let tap=0;const pr=modal('<h2>Налаштування</h2><small id="ver">Вулик · версія 0.10</small><p>Пояснення до гри та бустів.</p>',[...(save.dev?[['🛠 Розробник','soft','dev']]:[]),['Оформлення сот','soft','skin'],['Заставка','soft','splash'],['Вигляд діалогів','soft','dlg'],[(save.snd?.music??1)?'🎵 Музика: увімкнено':'🎵 Музика: вимкнено','soft','mus'],[(save.snd?.sfx??1)?'🔔 Звуки: увімкнено':'🔔 Звуки: вимкнено','soft','sfx'],[save.kid?'Дитячий режим: увімкнено':'Дитячий режим: вимкнено','soft','kid'],['Як грати','soft','help'],['Бусти','soft','boost'],['Скинути прогрес','alt','reset'],['Вийти в меню','alt','menu'],['Закрити','','x']]);
+let tap=0;const pr=modal('<h2>Налаштування</h2><small id="ver">Вулик · версія 0.11</small><p>Пояснення до гри та бустів.</p>',[...(save.dev?[['🛠 Розробник','soft','dev']]:[]),['Оформлення сот','soft','skin'],['Заставка','soft','splash'],['Вигляд діалогів','soft','dlg'],['Музика і звуки','soft','mus'],[save.kid?'Дитячий режим: увімкнено':'Дитячий режим: вимкнено','soft','kid'],['Як грати','soft','help'],['Бусти','soft','boost'],['Скинути прогрес','alt','reset'],['Вийти в меню','alt','menu'],['Закрити','','x']]);
 $('ver').onclick=()=>{if(++tap<7)return;tap=0;save.dev=!save.dev;persist();devTag();floatAt(save.dev?'Режим розробника увімкнено':'Режим розробника вимкнено',innerWidth/2,innerHeight*0.3);$('mBox').lastChild.click();setTimeout(settings,80)};
 const v=await pr;
 if(v==='dev'){await devPanel();return}
 if(v==='menu'){toMenu();return}
-if(v==='mus'||v==='sfx'){const k=v==='mus'?'music':'sfx';SND.set(k,!((save.snd?.[k])??1));setTimeout(settings,60);return}
+if(v==='mus'){await musPicker();setTimeout(settings,60);return}
 if(v==='dlg'){await dlgPicker();return}
 if(v==='skin')await skinPicker();
 if(v==='splash')await splashPicker();
@@ -1202,7 +1277,7 @@ for(const id in BEES){const L=$(id);if(L.closest('.screen').hidden)continue;cons
   const cx=0.5-b.x,cy=(band[0]+band[1])/2-b.y;if(b.x<0.06||b.x>0.94||b.y<band[0]||b.y>band[1]){const ta=Math.atan2(cy,cx);let da=ta-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*2.5*dt}
   b.x+=Math.cos(b.a)*b.v*dt;b.y+=Math.sin(b.a)*b.v*dt*0.7;const c=Math.cos(b.a);if(Math.abs(c)>0.2)b.dir=c>0?-1:1;
   const bob=Math.sin(t/260+b.ph)*5;b.e.style.transform=`translate(${(b.x*W-29).toFixed(1)}px,${(b.y*H-26+bob).toFixed(1)}px) scale(${(b.s*b.dir).toFixed(2)},${b.s.toFixed(2)})`}}}
-function beeSwarm(n=7){SND.buzz();for(let i=0;i<n;i++){const e=document.createElement('div');e.className='swarm';const k=i%2?'p':'b',y=innerHeight*(0.25+Math.random()*0.5);e.innerHTML=`<img src="a/bee_${k}1.webp" alt=""><img src="a/bee_${k}2.webp" alt="">`;e.style.cssText=`--y0:${y}px;--ym:${y-80+Math.random()*60}px;--y1:${y-160+Math.random()*120}px;animation-delay:${i*0.12}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),2300+i*120)}}
+function beeSwarm(n=7){SND.bees();for(let i=0;i<n;i++){const e=document.createElement('div');e.className='swarm';const k=i%2?'p':'b',y=innerHeight*(0.25+Math.random()*0.5);e.innerHTML=`<img src="a/bee_${k}1.webp" alt=""><img src="a/bee_${k}2.webp" alt="">`;e.style.cssText=`--y0:${y}px;--ym:${y-80+Math.random()*60}px;--y1:${y-160+Math.random()*120}px;animation-delay:${i*0.12}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),2300+i*120)}}
 beeLayer('beesMap',4);beeLayer('beesGame',3);requestAnimationFrame(beeLoop);devTag();
 
 /* ===== ЗАГІН · СОТИ НАВИЧОК ===== */
@@ -1355,9 +1430,9 @@ const typeCells=t=>ALL.filter(x=>at(...x)&&at(...x).t===t);
 function flashCells(list){for(const q of list){const e=$(`c${q[0]}_${q[1]}`);if(e){e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),380)}}}
 async function blast(list,keep=new Map(),combo=1){
 const set=new Map();for(const q of list)set.set(key(q),q);
-const queue=[...set.values()],done=new Set();
+const queue=[...set.values()],done=new Set(),snd1={};
 while(queue.length){const q=queue.pop(),k=key(q);if(done.has(k))continue;done.add(k);const p=at(...q);if(!p||!p.sp||keep.has(k))continue;
- if(p.sp==='bomb'||p.sp==='milk')fx('honey',p.el);SND[p.sp==='bomb'?'bomb':p.sp==='line'?'line':'magic']();
+ if(p.sp==='bomb'||p.sp==='milk')fx('honey',p.el);if(!snd1[p.sp]){snd1[p.sp]=1;SND[p.sp==='bomb'?'bomb':p.sp==='line'?'line':'magic']()}
  const ex=p.sp==='line'?lineCells(q,p.ax):p.sp==='bomb'?radCells(q,2):typeCells(p.t);flashCells(ex);
  for(const e of ex){if(!set.has(key(e)))set.set(key(e),e);queue.push(e)}}
 for(const k of keep.keys())set.delete(k);
@@ -1461,7 +1536,7 @@ const thLeft=()=>ALL.reduce((a,q)=>a+(at(...q)?.th||0),0);
 function won(){if(st.g==='threads')return thLeft()===0;if(st.g==='ticks'||st.g==='rescue')return!ALL.some(q=>at(...q)?.tk);if(st.g==='larva')return st.lvNeed<=0;if(st.g==='hornet'||st.g==='boss')return st.hp<=0;if(st.g==='collect')return Object.values(st.need).every(v=>v<=0);return!ALL.some(q=>at(...q)&&at(...q).seal)}
 async function attack(){
 const W=WHO[st.foe],kind=W.atk||'seal',c=ALL.map(q=>at(...q)).filter(p=>ok(p)&&!p.sp&&p.t!=='larva'&&!p.wb&&!p.th);if(!c.length)return;
-const f=$('foe');if(f){f.classList.remove('atk');void f.offsetWidth;f.classList.add('atk');if(W.atkImg){f.src=W.atkImg;clearTimeout(f._a);f._a=setTimeout(()=>{if(f.src.endsWith(W.atkImg.slice(2)))f.src=W.img},700)}}await sleep(280);
+const f=$('foe');if(f){f.classList.remove('atk');void f.offsetWidth;f.classList.add('atk');SND.attack(kind);if(W.atkImg){f.src=W.atkImg;clearTimeout(f._a);f._a=setTimeout(()=>{if(f.src.endsWith(W.atkImg.slice(2)))f.src=W.img},700)}}await sleep(280);
 const k=st.g==='boss'&&st.phase===2?2:1,pickC=()=>c.splice(rnd(c.length),1)[0];
 if(kind==='web'){for(let i=0;i<k+1&&c.length;i++){const p=pickC();setWb(p,1);fx('web',p.el)}toast(W.n+' обплутує соти павутиною!',st.foe)}
 else if(kind==='tick'){for(let i=0;i<k&&c.length;i++){const p=pickC();setTk(p,1)}toast(W.n+' кличе кліщів!',st.foe)}
@@ -1470,7 +1545,7 @@ else if(kind==='charge'&&BOOST.some(b=>unlocked(b)&&st.charge[b.id]>0)){const bs
 else{const sk=kind==='moss'?'moss':null;for(let i=0;i<k&&c.length;i++,st.sealed++)setSeal(pickC(),kind==='film'?2:st.sealSkin==='rock'?2:st.ch>0&&rnd(3)===0&&!sk?2:1,sk);
  toast(W.n+(kind==='moss'?' розводить мох на сотах!':st.sealSkin==='ice'?' заморожує соту!':k>1?' запечатує дві соти!':' запечатує соту!'),st.foe)}
 ui();await sleep(150)}
-function hurt(d){SND.hit();st.hp=Math.max(0,st.hp-d);const f=$('foe');if(!f)return;const W=WHO[st.foe];
+function hurt(d){SND.hurt(st.foe);st.hp=Math.max(0,st.hp-d);const f=$('foe');if(!f)return;const W=WHO[st.foe];
 if(W.hurt){f.src=W.hurt;clearTimeout(f._t);f._t=setTimeout(()=>{f.src=W.img},600)}
 f.classList.remove('hit');void f.offsetWidth;f.classList.add('hit');floatTxt('-'+d,f);
 if(!st.lowSaid&&st.hp>0&&st.hp<st.max*0.3){st.lowSaid=1;setTimeout(()=>toast(REACT.low[st.foe]||'Ой!',st.foe),400)}
@@ -1531,7 +1606,7 @@ if($('lvTxt'))$('lvTxt').textContent='ще '+st.lvNeed;
 if($('sealTxt'))$('sealTxt').textContent=ALL.filter(q=>at(...q)&&at(...q).seal).length;
 $('bar').querySelectorAll('.bst').forEach(el=>{const b=BOOST.find(x=>x.id===el.dataset.id),v=st.charge[b.id];el.querySelector('.meter i').style.width=v/needOf(b)*100+'%';el.classList.toggle('full',v>=needOf(b)&&!el.classList.contains('lock'));el.classList.toggle('armed',armed===b.id)});
 persist()}
-let tT;function toast(t,who='lipa'){const W=WHO[who],f=$('toastFace');faceBg(f,W.face);frame(f,W.foe?6:4);f.style.transform=W.foe?'scaleX(-1)':'';$('toastTxt').textContent=t;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+let tT;function toast(t,who='lipa'){SND.call(who);const W=WHO[who],f=$('toastFace');faceBg(f,W.face);frame(f,W.foe?6:4);f.style.transform=W.foe?'scaleX(-1)':'';$('toastTxt').textContent=t;$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),2600)}
 let hT;function armHint(){clearTimeout(hT);hT=setTimeout(()=>{if(busy)return;const m=findMove();if(m)for(const q of m){const p=at(...q);if(p){p.el.classList.remove('hint');void p.el.offsetWidth;p.el.classList.add('hint')}}},7000)}
 function clearHint(){clearTimeout(hT);$('board').querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))}
 
@@ -1568,7 +1643,7 @@ function toMenu(){SND.music('map');for(const s of['game','map','hive','work','sq
 
 /* ===== КЕРУВАННЯ ПОЛЕМ ===== */
 function cellAt(x,y){let best=null,bd=1e9;for(const[c,r]of ALL){const d=Math.hypot(cx(c,r)-x,cy(c,r)-y);if(d<bd){bd=d;best=[c,r]}}return bd<S*0.95?best:null}
-function setSel(q){if(sel)at(...sel)?.el.classList.remove('sel');sel=q;if(q)at(...q)?.el.classList.add('sel')}
+function setSel(q){if(q)SND.pick();if(sel)at(...sel)?.el.classList.remove('sel');sel=q;if(q)at(...q)?.el.classList.add('sel')}
 const isNb=(a,b)=>DIRS.some(d=>{const n=nb(...a,d);return n&&key(n)===key(b)});
 let down=null,last=null;
 const B=$('board');
