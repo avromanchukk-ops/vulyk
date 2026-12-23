@@ -90,6 +90,10 @@ img{-webkit-user-drag:none}
 @keyframes sway{25%{transform:rotate(-1.5deg) scale(1.02)}75%{transform:rotate(1.5deg)}}
 #splash .sub{position:absolute;left:50%;top:calc(max(4vh,20px) + min(88vw,460px)*0.36);transform:translateX(-50%);white-space:nowrap;padding:6px 16px;font-size:15px;animation:fade .8s .6s both}
 @keyframes fade{from{opacity:0;transform:translate(-50%,10px)}}
+#splash .spsnd{position:absolute;right:10px;bottom:calc(max(11vh,70px) + 2px);width:50px;height:50px;padding:0;display:grid;place-items:center;animation:fade .8s 1s both}
+.spsnd svg{width:32px;height:32px;position:relative;z-index:2}.spsnd .x{display:none}.spsnd.off .x{display:block}.spsnd.play svg{animation:nod 1.25s ease-in-out infinite}.spsnd.wait svg{animation:pulse2 1s ease-in-out infinite}
+@keyframes nod{50%{transform:translateY(-3px) rotate(-7deg)}}@keyframes pulse2{50%{transform:scale(1.18)}}
+.sphint{position:absolute;left:50%;bottom:calc(max(11vh,70px) - 40px);transform:translateX(-50%);white-space:nowrap;color:#fff;font-size:14px;font-weight:800;padding:4px 14px;border-radius:12px;background:#2b1a0aa8;pointer-events:none}
 #splash .go{position:absolute;left:50%;bottom:max(11vh,70px);transform:translateX(-50%);min-width:220px;font-size:22px;animation:fade .8s .9s both,pulse 1.6s 2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 5px 0 #8e2119,0 0 0 10px #f4b22355}}
 </style>
@@ -98,6 +102,8 @@ img{-webkit-user-drag:none}
 <h1><img src="a/logo.webp" alt="Вулик"></h1>
 <div class="felt sub">Допоможи Ліпі відбудувати рідний вулик</div>
 <button class="btn go" id="play">Грати</button>
+<button class="rb c-teal spsnd" id="spSnd"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 34V13l18-4v21" fill="none" stroke="#fff3d4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="13.5" cy="34.5" rx="5.5" ry="4.5" fill="#fff3d4"/><ellipse cx="31.5" cy="30.5" rx="5.5" ry="4.5" fill="#fff3d4"/><path class="x" d="M8 8l32 32" stroke="#e2543f" stroke-width="5" stroke-linecap="round"/></svg></button>
+<div class="sphint" id="spHint" hidden>Торкнись екрана — заграє музика</div>
 </section>
 
 <!-- МАПА -->
@@ -1075,25 +1081,27 @@ let blinkT;
 /* ===== ЗВУК (Web Audio, усе синтезовано — жодних аудіофайлів) =====
    Три шари: мелодії, життя вулика (гудіння, бджоли, пташки), звуки гри й голоси. */
 const SND=(()=>{
-let ac=null,mus,amb,sfx,verb,nb,bw,want='map',scene=null,foe=null,style0=null,tm=0;
+let ranAt=-1e9,ac=null,mus,amb,sfx,verb,nb,bw,want='map',scene=null,foe=null,style0=null,tm=0;
 const S=()=>{const s=save.snd||(save.snd={});for(const k of['music','amb','sfx'])s[k]??=1;if(!STY[s.style])s.style='mix';return s};
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],now=()=>ac.currentTime,hz=m=>440*2**((m-69)/12);
 const STY={mix:{n:'Усе по черзі',lead:['flute','bell','kal']},skr:{n:'Музична скринька',lead:['bell']},sop:{n:'Сопілка',lead:['flute']},kal:{n:'Калімба',lead:['kal']}};
 const VOL={music:.5,amb:.5,sfx:.6};
 /* ----- мелодії: нота:тривалість у долях, «-» — пауза ----- */
 const TUNES={
+ tytul:{bpm:96,bar:3,lead:['bell','flute'],ch:'G D Em C G C D D G D Em C G D G G C D G Em C D G G',mel:'G5:1.5 A5:.5 B5|A5 F#5 D5|G5:1.5 A5:.5 B5|C6:2 B5:.5 A5:.5|B5:1.5 C6:.5 D6|E6 D6 C6|A5:2 B5:.5 C6:.5|D6:3|G5:1.5 A5:.5 B5|A5 F#5 D5|G5:1.5 A5:.5 B5|C6:2 E6|D6 B5 G5|A5 B5:.5 A5:.5 F#5|G5:3|-:3|E6:1.5 D6:.5 C6|D6 A5:2|B5:1.5 A5:.5 G5|B5 G5:2|E5 G5 C6|B5 A5 F#5|G5:3|-:3'},
+ shchedryk:{bpm:138,bar:3,lead:['bell','kal'],ch:'Gm Gm Eb Eb Cm Cm D D Gm Bb Eb Bb Cm Gm D D Gm Gm Eb D Gm Gm Gm Gm',mel:'Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|D6 C6:.5 D6:.5 Bb5|D6 C6:.5 D6:.5 Bb5|D6 C6:.5 D6:.5 Bb5|D6 C6:.5 D6:.5 Bb5|G5 G5:.5 A5:.5 Bb5|D6 C6:.5 Bb5:.5 A5|D5:.5 E5:.5 F#5:.5 G5:.5 A5|Bb5 A5 F#5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|Bb5 A5:.5 Bb5:.5 G5|G5:3|-:3'},
  lypa:{bpm:104,bar:3,ch:'G Em C D G Em D G C G Am Em C G D D',mel:'B4 D5 G5|F#5 E5:2|E5 G5 E5|D5:3|B4 D5 G5|B5 G5:2|A5 G5:.5 E5:.5 F#5|G5:3|E5:1.5 D5:.5 C5|D5 B4:2|C5:1.5 B4:.5 A4|B4:3|E5 G5 C6|B5 G5:2|A5 F#5 E5|D5:3'},
  rosa:{bpm:176,bar:6,ch:'D G D A Bm G A D G D Em A G D A D',mel:'F#5:2 A5 D6:3|B5:2 A5 G5:3|F#5:2 G5 A5:3|E5:6|F#5:2 A5 D6:3|B5:2 D6 B5:3|A5:2 G5 E5:3|D5:6|G5:2 B5 D6:3|A5:2 F#5 D5:3|G5:2 F#5 E5:3|C#5:2 E5 A5:3|B5:2 A5 G5:3|F#5:2 A5 F#5:3|E5:2 F#5 E5:3|D5:6'},
  tanok:{bpm:112,bar:4,ch:'C Am F G C Am G C F C Dm G F C G C',mel:'G5:.5 E5:.5 G5 C6 -|A5:.5 G5:.5 E5 C5 -|F5:.5 G5:.5 A5 F5 -|G5:1.5 F5:.5 D5:2|G5:.5 E5:.5 G5 C6 -|B5:.5 C6:.5 A5 E5 -|F5:.5 A5:.5 G5:.5 F5:.5 D5 B4|C5:3 -|A5 C6 A5:.5 G5:.5 F5|G5 E5 C5:2|F5 A5 F5:.5 E5:.5 D5|D5 G5 B4:2|A5:.5 A5:.5 C6 A5 -|G5:.5 G5:.5 C6 G5 -|F5:.5 E5:.5 D5:.5 E5:.5 F5 D5|C5:3 -'},
  kolys:{bpm:80,bar:3,ch:'F Dm Bb C F Dm C F Bb F Gm Dm Bb F C F',mel:'A5:2 C6|A5:2 F5|D5 F5 Bb5|G5:3|A5:2 C6|D6 C6 A5|G5 A5 E5|F5:3|Bb5 D6 Bb5|A5:2 F5|G5 Bb5 G5|F5:2 D5|D5 F5 G5|A5:3|G5:2 E5|F5:3'},
  shershen:{bpm:108,bar:4,ch:'Am E Am E Dm Am E Am',mel:'A4:.5 -:.5 C5:.5 -:.5 E5:.5 D#5:.5 E5|G#4:.5 -:.5 B4:.5 -:.5 E5 -|A4:.5 -:.5 C5:.5 -:.5 E5:.5 F5:.5 E5|D5:.5 C5:.5 B4:.5 A4:.5 G#4 -|F5:.5 -:.5 D5:.5 -:.5 A5:.5 G5:.5 F5|E5:.5 -:.5 C5:.5 -:.5 A4 -|B4:.5 C5:.5 D5:.5 B4:.5 G#4 E5|A4:2 -:2'}};
-const SCN={map:['lypa','rosa'],hive:['kolys','lypa'],game:['tanok','rosa'],boss:['shershen','tanok']};
+const SCN={title:['tytul'],winter:['shchedryk','tytul'],map:['lypa','rosa'],hive:['kolys','lypa'],game:['tanok','rosa'],boss:['shershen','tanok']};
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},nn=s=>PC[s[0]]+(s[1]==='#'?1:s[1]==='b'?-1:0),
  midi=s=>nn(s)+12*(+s.at(-1)+1),chord=s=>{const r=nn(s),b=r>7?48+r:60+r;return[b-12,b,b+(s.at(-1)==='m'?3:4),b+7]};
 for(const T of Object.values(TUNES)){T.ch=T.ch.split(' ').map(chord);T.ev=[];
  T.mel.split('|').forEach((b,i)=>{let p=i*T.bar;for(const x of b.split(' ')){const[n,d='1']=x.split(':');if(n!=='-')T.ev.push({p,m:midi(n),d:+d});p+=+d}});T.len=T.ch.length*T.bar}
 /* ----- основа ----- */
-function init(){if(ac)return true;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();
+function init(){if(ac)return true;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();ac.onstatechange=()=>{if(ac.state==='running')ranAt=performance.now();api.onstate?.()};
  const cmp=ac.createDynamicsCompressor(),lp=flt('lowpass',7500,.3),hp=flt('highpass',95,.3);cmp.threshold.value=-16;cmp.ratio.value=3;cmp.attack.value=.01;lp.connect(hp).connect(cmp).connect(ac.destination);
  verb=ac.createConvolver();const L=ac.sampleRate*1.8|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){y+=.35*((Math.random()*2-1)-y);d[i]=y*(1-i/L)**3}}verb.buffer=ir;verb.connect(lp);
  const bus=(k,w)=>{const g=gain(S()[k]?VOL[k]:0),x=gain(w);g.connect(lp);g.connect(x).connect(verb);return g};
@@ -1117,21 +1125,22 @@ const I={
   x.connect(g);y.connect(yg).connect(g);g.connect(o);for(const n of[x,y,l]){n.start(t);n.stop(e+.4)}hiss(t,.09,v*.1,f*2,2,o)},
  pizz(m,t,d,v,o){const f=hz(m);note('triangle',f,t,.004,v,.32,o);note('sine',f*2,t,.003,v*.2,.14,o)}};
 /* ----- програвач: мелодія → повтор з іншим тембром → тиша, коли чути лише вулик ----- */
+const SPLSC=()=>scene==='title'||scene==='winter';
 let P=null,ord=0,cur=[55,67,71,74];
-function start(){const k=pick([0,1]),L=SCN[scene];ord=k%L.length;P=load(now()+.5)}
+function start(){const L=SCN[scene];ord=SPLSC()?0:pick([0,1])%L.length;P=load(now()+.5)}
 function load(t){return{T:TUNES[SCN[scene][ord]],t0:t,pass:0,i:0,b:0}}
 function sched(){if(!P||ac.state!=='running')return;const T=P.T,q=60/T.bpm,lim=now()+.5,st=STY[S().style],sneaky=T===TUNES.shershen;
  if(P.t0<now()-2)P=load(now()+.3);
  while(P&&P.b<T.ch.length&&P.t0+P.b*T.bar*q<lim){const c=T.ch[P.b],t=P.t0+P.b*T.bar*q,full=P.pass%2;setTimeout(()=>cur=c,Math.max(0,(t-now())*1000));
   const pat=T.bar===3?[[0,0,1],[1,2,.6],[2,3,.6]].concat(full?[[1.5,3,.4],[2.5,2,.4]]:[]):T.bar===6?[[0,0,1],[2,2,.55],[3,3,.7],[5,2,.45]]:[[0,0,1],[1.5,2,.5],[2,3,.6]].concat(full?[[3.5,1,.45]]:[]);
   for(const[p,k,v]of pat)I[sneaky?'pizz':'harp'](c[k]+(k?0:12),t+p*q+R(0,.014),1,.13*v*R(.85,1.1),mus);P.b++}
- while(P.i<T.ev.length&&P.t0+T.ev[P.i].p*q<lim){const e=T.ev[P.i++],t=P.t0+e.p*q+R(0,.012),ld=sneaky?'pizz':st.lead[(P.pass+ord)%st.lead.length],up=P.pass%2&&ld==='bell'&&e.m<76?12:0;
+ while(P.i<T.ev.length&&P.t0+T.ev[P.i].p*q<lim){const e=T.ev[P.i++],t=P.t0+e.p*q+R(0,.012),LD=T.lead&&S().style==='mix'?T.lead:st.lead,ld=sneaky?'pizz':LD[(P.pass+(T.lead?0:ord))%LD.length],up=P.pass%2&&ld==='bell'&&e.m<76?12:0;
   I[ld](e.m+up,t,e.d*q,.27*R(.85,1.05)*(e.p%T.bar?.88:1),mus);
   if(P.pass%2&&e.d*q>.45&&!sneaky){const c=T.ch[e.p/T.bar|0].slice(1).map(m=>{while(m<e.m-9)m+=12;return m}).filter(m=>m<e.m-2);if(c.length)I.bell(Math.max(...c),t+.02,1,.07,mus)}}
- if(P.i>=T.ev.length&&P.b>=T.ch.length){const end=P.t0+T.len*q;if(P.pass<1)P={...P,t0:end,pass:1,i:0,b:0};else{ord=(ord+1)%SCN[scene].length;P=load(end+R(5,9))}}}
+ if(P.i>=T.ev.length&&P.b>=T.ch.length){const end=P.t0+T.len*q;if(P.pass<1)P={...P,t0:end,pass:1,i:0,b:0};else{ord=(ord+1)%SCN[scene].length;P=load(end+(SPLSC()?R(2,3):R(5,9)))}}}
 /* ----- життя вулика ----- */
 let hum=null,nextBee=0,nextBird=0,nextFoe=0,nextSwell=0;
-const HUM={hive:.15,map:.05,game:.035,boss:.03};
+const HUM={title:.05,winter:.025,hive:.15,map:.05,game:.035,boss:.03};
 function humOn(){const g=gain(0),f=flt('lowpass',1100,.4),src=[];f.connect(g).connect(amb);
  for(let i=0;i<7;i++){const x=ac.createOscillator(),l=ac.createOscillator(),lg=gain(R(2,5)),v=gain(.16),a=ac.createOscillator(),ag=gain(.09);x.setPeriodicWave(bw);x.frequency.value=[196,208,221,233,239,247,262][i];l.frequency.value=R(.13,.5);a.frequency.value=R(.07,.3);l.connect(lg).connect(x.frequency);a.connect(ag).connect(v.gain);x.connect(v).connect(pan((i-3)/4,f));for(const n of[x,l,a])n.start();src.push(x,l,a)}
  hum={g,src};nextSwell=0}
@@ -1146,7 +1155,7 @@ function bird(t){const o=pan(R(-.8,.8),amb),f=R(2500,3300),n=2+(Math.random()*3|
 function life(){if(!hum||ac.state!=='running')return;const t=now(),hv=scene==='hive';
  if(t>nextSwell){nextSwell=t+R(3,6);hum.g.gain.setTargetAtTime(HUM[scene]*R(.45,1),t,1.4)}
  if(t>nextBee){if(nextBee)bee(t,amb,{v:hv?.17:.12});nextBee=t+(hv?R(5,11):R(9,20))}
- if(t>nextBird){if(nextBird&&scene==='map')bird(t);nextBird=t+R(9,22)}
+ if(t>nextBird){if(nextBird&&(scene==='map'||scene==='title'))bird(t);nextBird=t+R(9,22)}
  if(t>nextFoe){if(nextFoe&&foe&&(scene==='game'||scene==='boss'))voice(foe,t,.45);nextFoe=t+R(14,26)}}
 /* ----- голоси: кожен персонаж «говорить» своїм тембром ----- */
 const PAL={lipa:76,zhalka:72,viskunya:69,mandrivka:74,queen:67};
@@ -1181,6 +1190,7 @@ const ATK={
 const api={STY,
  music(k,f){want=k;foe=f||null;nextFoe=0;if(ac)apply()},
  unlock(){if(!init())return;if(ac.state!=='running'&&!document.hidden)ac.resume();apply()},
+ live:()=>ac?.state==='running',fresh:()=>performance.now()-ranAt<700,
  restart(){scene=null;if(ac)apply()},
  set(k,on){S()[k]=on?1:0;persist();if(!ac)return;({music:mus,amb,sfx})[k].gain.setTargetAtTime(on?VOL[k]:0,now(),.05);if(k!=='sfx')api.restart()},
  say:G((t,w)=>voice(w,t)),call:G((t,w)=>voice(w,t,.9)),
@@ -1255,7 +1265,7 @@ const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scro
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
 async function settings(){
-let tap=0;const pr=modal('<h2>Налаштування</h2><small id="ver">Вулик · версія 0.14</small><p>Пояснення до гри та бустів.</p>',[...(save.dev?[['🛠 Розробник','soft','dev']]:[]),['Оформлення сот','soft','skin'],['Заставка','soft','splash'],['Вигляд діалогів','soft','dlg'],['Музика і звуки','soft','mus'],[save.kid?'Дитячий режим: увімкнено':'Дитячий режим: вимкнено','soft','kid'],['Як грати','soft','help'],['Бусти','soft','boost'],['Скинути прогрес','alt','reset'],['Вийти в меню','alt','menu'],['Закрити','','x']]);
+let tap=0;const pr=modal('<h2>Налаштування</h2><small id="ver">Вулик · версія 0.15</small><p>Пояснення до гри та бустів.</p>',[...(save.dev?[['🛠 Розробник','soft','dev']]:[]),['Оформлення сот','soft','skin'],['Заставка','soft','splash'],['Вигляд діалогів','soft','dlg'],['Музика і звуки','soft','mus'],[save.kid?'Дитячий режим: увімкнено':'Дитячий режим: вимкнено','soft','kid'],['Як грати','soft','help'],['Бусти','soft','boost'],['Скинути прогрес','alt','reset'],['Вийти в меню','alt','menu'],['Закрити','','x']]);
 $('ver').onclick=()=>{if(++tap<7)return;tap=0;save.dev=!save.dev;persist();devTag();floatAt(save.dev?'Режим розробника увімкнено':'Режим розробника вимкнено',innerWidth/2,innerHeight*0.3);$('mBox').lastChild.click();setTimeout(settings,80)};
 const v=await pr;
 if(v==='dev'){await devPanel();return}
@@ -1680,7 +1690,7 @@ else{const can=save.honey>=25,W=WHO[st.foe];{const lk=live().lose;if(lk.n===st.n
 $('pause').onclick=async()=>{if(busy)return;const v=await modal('<h2>Пауза</h2><p>'+(st.hive!=null?'Майстерня':st.tag||'Рівень '+st.n)+' · '+hod(st.moves)+'</p>'+(st.rules?`<ul class="sc">${st.rules.map((r,i)=>`<li class="${i&&!starState(r,false)?'no':''}"><img src="a/ui_star.webp" alt="">${r.t}</li>`).join('')}</ul>`:''),[['Продовжити','',0],['Переграти','soft','again'],...(save.dev?[['DEV: перемога ★★★','alt','dwin'],['DEV: програш','alt','dlose'],['DEV: зарядити бусти','alt','dch']]:[]),['Оформлення сот','soft','skin'],['Як грати','soft','help'],['Вийти на мапу','alt','map'],['Вийти в меню','alt','menu']]);
 if(v==='again'){if(st.hive!=null)openHiveLevel(st.hive);else openLevel(st.n);return}
 if(v==='dwin'){st.devWin=1;finish(true);return}if(v==='dlose'){st.moves=0;finish(false);return}if(v==='dch'){for(const b of BOOST)if(unlocked(b))st.charge[b.id]=needOf(b);renderBar();ui();return}if(v==='help')await help();if(v==='skin')await skinPicker();if(v==='map')show(st.hive!=null?'work':'map');if(v==='menu')toMenu()};
-function toMenu(){SND.music('map');for(const s of['game','map','hive','work','squad','live'])$(s).hidden=true;$('splash').hidden=false;$('splash').classList.remove('hide');applySplash()}
+function toMenu(){for(const s of['game','map','hive','work','squad','live'])$(s).hidden=true;$('splash').hidden=false;$('splash').classList.remove('hide');applySplash()}
 
 /* ===== КЕРУВАННЯ ПОЛЕМ ===== */
 function cellAt(x,y){let best=null,bd=1e9;for(const[c,r]of ALL){const d=Math.hypot(cx(c,r)-x,cy(c,r)-y);if(d<bd){bd=d;best=[c,r]}}return bd<S*0.95?best:null}
@@ -2070,7 +2080,11 @@ const SPL={classic:{t:'Класична',bg:'a/splash.webp',fx:null},
 function splAuto(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate(),md=m*100+dd;
  if(md>=1215||md<=119)return'winter';if(md>=620&&md<=710)return'kupala';if(m>=3&&m<=5)return'spring';if(m>=9&&m<=11)return'autumn';return'lipa'}
 let sfxRaf=0;
-function applySplash(){const key=save.splash||'auto',k=key==='auto'?splAuto():key,V=SPL[k]||SPL.classic,sp=$('splash');
+/* музика заставки: грає одразу, де це дозволено, інакше — з першого дотику */
+function sndUi(){const on=(save.snd?.music??1)!==0,w=on&&!SND.live();$('spSnd').className='rb c-teal spsnd'+(on?w?' wait':' play':' off');$('spSnd').setAttribute('aria-label',on?'Вимкнути музику':'Увімкнути музику');$('spHint').hidden=!w}
+SND.onstate=sndUi;
+$('spSnd').onclick=()=>{if(SND.fresh())return;SND.set('music',!((save.snd?.music??1)!==0));sndUi()};
+function applySplash(){const key=save.splash||'auto',k=key==='auto'?splAuto():key,V=SPL[k]||SPL.classic,sp=$('splash');SND.music(k==='winter'?'winter':'title');sndUi();
  $('sbg').style.backgroundImage=`url(${V.bg})`;sp.classList.toggle('night',!!V.night);
  sp.querySelector('.sub').textContent=V.sub||'Допоможи Ліпі відбудувати рідний вулик';
  const L=$('slipa');L.hidden=!V.lipa;if(V.lipa){faceBg($('sFace'),'lipa');let i=0;const seq=[0,2,4,8,1];
@@ -2088,6 +2102,7 @@ async function splashPicker(){const cur=save.splash||'auto';
  if(await p==='see')toMenu()}
 $('play').onclick=async()=>{cancelAnimationFrame(sfxRaf);$('splash').classList.add('hide');setTimeout(()=>$('splash').hidden=true,500);show('map');if(save.level===1&&!save.seen[1]){openLevel(1);return}await daily();coachMap()};
 applySplash();
+SND.unlock();sndUi();
 window.claude?.hot?.snapshot?.(()=>save);
 window.claude?.hot?.ready?.(d=>{if(d&&d.level){save=Object.assign(save,d);persist()}});
 }
