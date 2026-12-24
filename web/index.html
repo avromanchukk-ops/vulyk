@@ -165,6 +165,16 @@ img{-webkit-user-drag:none}
 .mstars img{width:16px;height:16px;transition:filter .3s}
 .mstars img.off{filter:grayscale(1) brightness(.6) opacity(.6)}
 .moves b{display:block;font-size:26px;line-height:1}
+#tmImg{position:absolute;left:-27px;top:-9px;width:42px;filter:drop-shadow(0 3px 3px #0006);z-index:2}
+#tmImg.go{animation:tmw 1s ease-in-out infinite}@keyframes tmw{50%{transform:rotate(9deg)}}
+.node .bdg{position:absolute;right:-20%;top:40%;width:50%}
+.trail{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.trail .ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.trail polygon{fill:#4a2a10;fill-opacity:.86;stroke:#fff0c9;stroke-dasharray:5 4;stroke-width:2.2;transition:fill .4s,fill-opacity .4s}
+.trail polygon.lit{fill:#fff3bf;fill-opacity:.95;stroke:#e2711d}
+.antw{position:absolute;left:0;top:0;pointer-events:none;z-index:4;transition:transform .24s linear}
+.antw img{display:block;width:100%;filter:drop-shadow(0 2px 2px #0006)}
+.antw.walk img{animation:antw .24s linear infinite}@keyframes antw{25%{transform:translateY(-7%) rotate(-5deg)}75%{transform:translateY(-3%) rotate(5deg)}}
 #wrap{flex:1;width:100%;position:relative;min-height:0;margin:8px 0 6px}
 #board{position:absolute;touch-action:none}
 .cell{position:absolute;background:center/100% 100% no-repeat;transition:filter .15s}
@@ -213,7 +223,7 @@ img{-webkit-user-drag:none}
 <div class="hud">
 <button class="imgbtn" id="pause" aria-label="Пауза"><img src="a/ui_pause.webp" alt=""></button>
 <div class="wood goal" id="goal"></div>
-<div class="wood moves"><div><b id="movesTxt">0</b>ходів<div class="mstars" id="mstars"><img src="a/ui_star.webp" alt=""><img src="a/ui_star.webp" alt=""><img src="a/ui_star.webp" alt=""></div></div></div>
+<div class="wood moves"><div><img id="tmImg" src="a/timer_full.webp" alt="" hidden><b id="movesTxt">0</b><span id="movesU">ходів</span><div class="mstars" id="mstars"><img src="a/ui_star.webp" alt=""><img src="a/ui_star.webp" alt=""><img src="a/ui_star.webp" alt=""></div></div></div>
 </div>
 <div id="wrap"><div id="board"></div><div class="linen" id="toast"><div class="face" id="toastFace"></div><span id="toastTxt"></span></div></div>
 <div class="bar" id="bar"></div>
@@ -855,18 +865,20 @@ scatter:q=>(q[0]*7+q[1]*3)%4===0};
 const TOTAL=600;
 const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
 const hod=n=>n+' '+pl(n,'хід','ходи','ходів');
-function starRules(d){const M=Math.max(2,Math.round(d.mv*0.15)),k=d.n%3,spN=3+Math.min(5,Math.floor(d.ch/6)),foe=d.g==='hornet'||d.g==='boss';
+/* межа рівня: ходи або, на рівнях на час (tm), секунди */
+const sek=n=>n+' '+pl(n,'секунда','секунди','секунд'),lim=(n,d)=>d.tm?sek(n):hod(n),mvB=()=>st.tm?Math.round(st.moves/5):st.moves,ease=d=>{const k=d.tm?15:4;d.mv+=k;d.easy=1;return k},noMv=()=>st.tm?'Час вийшов':'Ходи скінчилися';
+function starRules(d){const M=d.tm?Math.round(d.mv*.04)*5:Math.max(2,Math.round(d.mv*0.15)),k=d.n%3,spN=3+Math.min(5,Math.floor(d.ch/6)),foe=d.g==='hornet'||d.g==='boss';
 const B=foe&&d.n%2?{id:'seal',k:3,t:'Не дай запечатати більше 3 сот'}:k===0?{id:'sp',k:spN,t:`Створи ${spN} ${pl(spN,'особливу соту','особливі соти','особливих сот')}`}:k===1?{id:'combo',k:3,t:'Зроби комбо ×3'}:{id:'noboost',t:'Пройди без бустів унизу'};
-return[{id:'goal',t:'Виконай ціль рівня'},{id:'moves',k:M,t:`Лиши щонайменше ${hod(M)}`},B]}
+return[{id:'goal',t:'Виконай ціль рівня'},{id:'moves',k:M,t:`Лиши щонайменше ${lim(M,d)}`},B]}
 function starState(rule,end){const s=st;switch(rule.id){case'goal':return end;case'moves':return s.moves>=rule.k;case'seal':return s.sealed<=rule.k;case'sp':return s.spMade>=rule.k;case'combo':return s.maxCombo>=rule.k;case'noboost':return!s.boostUsed}}
 const starList=(d,res)=>`<ul class="sc">${starRules(d).map((r,i)=>`<li class="${res?res[i]?'yes':'no':''}"><img src="a/ui_star.webp" alt="">${r.t}${res?`<i>${res[i]?'✓':'✗'}</i>`:''}</li>`).join('')}</ul>`;
 const recStars=n=>`<span class="rec">${[1,2,3].map(i=>`<img src="a/ui_star.webp" alt="" class="${i<=(save.stars[n]||0)?'':'off'}">`).join('')}</span>`;
 const LV_EXTRA=[
 [{g:'collect',need:{flower:16,water:14},mv:22,sh:'flower'},{g:'hornet',hp:110,mv:22,sh:'hexa',atk:4}],
-[{g:'unseal',seal:'sides',mv:24,sh:'wings',wb:3},{g:'hornet',hp:170,mv:24,sh:'star',atk:4,thp:{k:2,th:2},f:'moth'}],
-[{g:'ticks',tk:4,mv:24,sh:'clover',f:'tick'},{g:'collect',need:{pollen:24,nectar:22,water:14},mv:28,sh:'heart',wb:3}],
-[{g:'larva',lv:5,mv:26,sh:'flower',wb:3},{g:'threads',thp:{k:5,th:3},mv:28,sh:'donut',tk:2}],
-[{g:'ticks',tk:5,mv:26,sh:'frame',wb:3,f:'tick'},{g:'hornet',hp:340,mv:30,sh:'star',atk:3,thp:{k:3,th:3},f:'wasp'}]];
+[{g:'collect',need:{nectar:22,flower:20},tm:1,mv:75,sh:'hexa'},{g:'hornet',hp:170,mv:24,sh:'star',atk:4,thp:{k:2,th:2},f:'moth'}],
+[{g:'ants',trail:12,mv:22,sh:'full',f:'bublyk'},{g:'collect',need:{pollen:24,nectar:22,water:14},mv:28,sh:'heart',wb:3}],
+[{g:'larva',lv:5,mv:26,sh:'flower',wb:3},{g:'unseal',seal:'ring',tm:1,mv:65,sh:'full'}],
+[{g:'ants',trail:15,mv:22,sh:'wings',atk:5,f:'bublyk'},{g:'hornet',hp:340,mv:30,sh:'star',atk:3,thp:{k:3,th:3},f:'wasp'}]];
 const o2n=k=>{const c=Math.floor((k-1)/10),i=(k-1)%10;return c*12+(i<9?i+1:12)};
 {const old=LV.splice(0);for(let c=0;c<5;c++)LV.push(...old.slice(c*10,c*10+9),...LV_EXTRA[c],old[c*10+9])}
 function rng(seed){let x=(seed*2654435761)>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}}
@@ -886,6 +898,9 @@ function genLevel(n,ch=Math.floor((n-1)/PER)){const R=rng(n*7919+13),pick=a=>a[M
  if(g!=='boss'&&R()<.35+dd*.3)b.wb=2+Math.floor(R()*3);
  if(g!=='ticks'&&g!=='boss'&&R()<.25+dd*.25)b.tk=2;
  if(g!=='boss'&&g!=='larva'&&g!=='threads'&&R()<.25)b.rb={at:7+Math.floor(R()*4),to:pick(['hexa','full','star','heart','wings','donut'])};
+ /* особливі рівні: на час і мурашині */
+ if(TH.ants?[4,7,9].includes(i):ch>4&&i===7&&ch%2){for(const k of['need','seal','thp','lv','tk','rb'])delete b[k];Object.assign(b,{g:'ants',f:'bublyk',atk:dd>.5?3:4,trail:15+Math.floor(R()*3)+Math.round(dd*5),mv:20+Math.round(dd*2)});if(shN(b.sh)<34)b.sh='hexa'}
+ else if(ch>4&&i===7){b.tm=1;delete b.atk;const k=['horseshoe','clover','window','gates','bite','ring'].includes(b.sh)?1.45:1;b.mv=Math.max(55,Math.round((b.g==='collect'?15+Object.values(b.need).reduce((a,v)=>a+v,0)*.75:25+b.thp.k*b.thp.th*2.6)*k/5)*5)}
  return b}
 function levelDef(n){if(n>=2000)return liveDef(n);if(n>=1000){const ch=n-1000,b=genLevel(ch*PER+[1,2,3,4,6,7,8][ch%7],ch);if(b.g==='boss'){b.g='hornet';b.sh='star'}b.mv=Math.max(18,b.mv-3);b.wb=(b.wb||0)+2;b.ty=b.ty||6;b.foe=b.f||'hornet';delete b.f;b.n=n;b.ch=ch;b.secret=1;b.th=chap(ch).th||{};return b}
 const b=n<=LV.length?JSON.parse(JSON.stringify(LV[n-1])):genLevel(n);b.ty=b.ty||6;b.foe=b.f||'hornet';delete b.f;b.n=n;b.ch=Math.floor((n-1)/PER);b.th=chap(b.ch).th||{};return b}
@@ -993,7 +1008,7 @@ function goCh(d){let c=mapCh,g=mapPg+d;const np=PER/ppOf(mapCh);
 $('chPrev').onclick=()=>goCh(-1);$('chNext').onclick=()=>goCh(1);
 function buildNodes(){
 let h='';const N0=pgFirst();for(let i=0;i<ppOf(mapCh);i++){const n=N0+i,d=levelDef(n),stt=n<save.level?'complete':n===save.level?'current':'locked',img=d.g==='boss'?'boss':stt,s=save.stars[n]||0;
- h+=`<button class="node ${n===save.level?'cur':''}" data-n="${n}" aria-label="Рівень ${n}"><img src="a/node_${img}.webp" alt=""><span class="num">${n}</span>${s?`<span class="st">${'<img src="a/ui_star.webp" alt="">'.repeat(s)}</span>`:''}</button>`}
+ h+=`<button class="node ${n===save.level?'cur':''}" data-n="${n}" aria-label="Рівень ${n}"><img src="a/node_${img}.webp" alt=""><span class="num">${n}</span>${d.tm||d.g==='ants'?`<img class="bdg" src="a/node_${d.tm?'timer':'ant'}.webp" alt="${d.tm?'на час':'мурашиний'}">`:''}${s?`<span class="st">${'<img src="a/ui_star.webp" alt="">'.repeat(s)}</span>`:''}</button>`}
 if(mapPg===PER/ppOf(mapCh)-1&&mapCh>=1){const op=secOpen(mapCh);h+=`<button class="node sec ${op?'':'lockd'}" data-sec="${mapCh}" aria-label="Таємний рівень"><img src="a/node_secret_${op?'open':'hidden'}.webp" alt=""><span class="num">${save.secret?.[mapCh]?'★'.repeat(save.secret[mapCh]):'?'}</span></button>`}
 $('nodes').innerHTML=h}
 const chStars=ch=>{let t=0;for(let n=ch*PER+1;n<=ch*PER+PER;n++)t+=save.stars[n]||0;return t};
@@ -1245,6 +1260,8 @@ const api={STY,
  creep:G((t,k)=>{for(let i=0;i<4;i++)k==='vine'?note('triangle',hz(55+i*2),t+i*.06,.01,.1,.12,sfx):V.tik(1300-i*90,t+i*.07,.09,sfx)}),
  shuffle:G(t=>{for(let i=0;i<8;i++)V.tok(R(420,720),t+i*.045,.09,pan(R(-.5,.5),sfx))}),
  grow:G(t=>{for(let i=0;i<7;i++)I.kal(tone(i),t+i*.07,1,.11,sfx);hiss(t,.4,.06,500,1,sfx,1600)}),
+ tic:G(t=>note('sine',hz(76),t,.008,.09,.06,sfx,hz(75.5))),
+ step:G((t,i)=>note('triangle',hz(72+[0,2,4,7,9][i%5]),t,.004,.07,.05,sfx)),
  low:G(t=>{[0,.17].forEach(d=>note('sine',hz(69),t+d,.01,.15,.13,sfx,hz(68)))}),
  rage:G((t,w)=>{duck(t,1);for(let i=0;i<4;i++){const K=KIND[w];if(K)V[K[0]](K[1]*(1+i*.12),t+i*.11,.26,pan(.3,sfx))}note('sine',300,t+.42,.01,.16,.24,sfx,190)}),
  coin:G(t=>{for(let i=0;i<4;i++)I.bell(84+[0,4,7,12][i],t+i*.06,1,.085,sfx);note('sine',520,t,.01,.12,.12,sfx,760)}),
@@ -1308,6 +1325,8 @@ const HELP=[
 {h:'Перебудова',p:'На деяких рівнях соти посеред гри змінюють форму. Нові соти виростають, зайві зникають — шукай нові ряди.',pic:'<img src="a/base0.webp" alt=""><img src="a/base4.webp" alt="">'},
 {h:'Лід і каміння',p:'Узимку вороги не запечатують соти, а заморожують. Лід тріскає з двох разів, камінь — з трьох. Збирай фішки поруч.',pic:'<img src="a/ov/ice_whole.webp" alt=""><img src="a/ov/rock_whole.webp" alt="">'},
 {h:'Кокони й лоза',p:'У коконах сплять полонені бджілки: збери ряд поруч — і вони вилетять. Лоза, як і кліщі, розростається щоходу.',pic:'<img src="a/ov/cocoon_trapped.webp" alt=""><img src="a/ov/vine_grown.webp" alt="">'},
+{h:'Рівні на час',p:'Замість ходів — секунди. Годинник рушає після першого ходу й стоїть, поки фішки падають. Кожне комбо додає час.',pic:'<img src="a/timer_half.webp" alt="">'},
+{h:'Мурашина стежка',p:'Збери фішки на кожній темній соті стежки, у будь-якому порядку. Мурахи підуть до прапорця. Рудий Бублик може розкидати шматок, до якого вони ще не дійшли.',pic:'<img src="a/ant.webp" alt=""><img src="a/ant_khvat_joy.webp" alt="">'},
 {h:'Таємні рівні',p:'У кожному розділі біля останньої соти росте кущ. Збери 30 зірок у розділі — і за ним відкриється таємний рівень із нагородою.',pic:'<img src="a/node_secret_hidden.webp" alt=""><img src="a/node_secret_open.webp" alt="">'},
 {h:'Віск і шкідники',p:'Вороги запечатують соти воском. Запечатані соти не рухаються. Збирай фішки поруч — віск тріскає.',pic:'<img src="a/sealed.webp" alt=""><img src="a/hornet.webp" alt="" style="transform:scaleX(-1)">'}];
 async function help(){
@@ -1316,7 +1335,7 @@ const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scro
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
 async function settings(){
-let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія 0.16</small>
+let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія 0.17</small>
 <div class="stiles">${tile('skin','honey',`<img src="a/base${save.skin||0}.webp" alt="">`,'Соти')}${tile('splash','blue','<span class="thumb" style="background-image:url(a/spl_dew.webp)"></span>','Заставка')}${tile('dlg','red','<span class="face" style="background-image:url(a/faces/lipa.webp)"></span>','Діалоги')}${tile('mus','teal',`<span class="nt">${NOTE}</span>`,'Музика і звуки')}${tile('help','green','<img src="a/pollen.webp" alt="">','Як грати')}${tile('boost','violet','<img src="a/b_sting.webp" alt="">','Бусти')}</div>
 ${togg('kid','Дитячий режим, без покупок',!!save.kid)}`,[...(save.dev?[['Розробник','soft','dev']]:[]),['Закрити','','x'],['Вийти в меню','lnk','menu'],['Скинути поступ','lnk','reset']]);
 $('ver').onclick=()=>{if(++tap<7)return;tap=0;save.dev=!save.dev;persist();devTag();floatAt(save.dev?'Режим розробника увімкнено':'Режим розробника вимкнено',innerWidth/2,innerHeight*0.3);[...$('mBox').querySelectorAll('.btn')].find(b=>b.textContent==='Закрити').click();setTimeout(settings,80)};
@@ -1433,27 +1452,30 @@ const CHT=[['lipa','Нові землі — нові соти! Тримаймо�
 const BST={teneta:'Павучиха Тенета сплела пастку на півполя!',varroa:'Варроа Великий веде полк кліщів!',zelena:'Бджолоїдка Зелена кружляє над сотами!',medoliub:'Ведмідь Медолюб прийшов по мед — і просто так не піде!',gudz:'Гудзь знову тут! І цього разу з цілим загоном!',zhuzh:'Жужман голодний, як ніколи! Сховайте мед!',king:'Королівський Шершень повернувся з новою армією!'};
 async function openLevel(n){
 const d=levelDef(n);
-if(d.live){const lk=save.live.lose;if(lk.n===n&&lk.k>=5){d.mv+=4;d.easy=1}const pick=await preLevel(d);if(!pick){show('live');return}start(d,pick);if(d.easy)setTimeout(()=>toast('Віскуня трохи полегшила рівень: +4 ходи.','viskunya'),600);return}
+if(d.live){const lk=save.live.lose;if(lk.n===n&&lk.k>=5)ease(d);const pick=await preLevel(d);if(!pick){show('live');return}start(d,pick);if(d.easy)setTimeout(()=>toast(`Віскуня трохи полегшила рівень: +${lim(d.tm?15:4,d)}.`,'viskunya'),600);return}
 if(n<1000&&n>LV.length&&!save.seen[n]&&(d.g==='boss'||(n-1)%PER===0)){save.seen[n]=1;persist();await talk(d.g==='boss'?[['nar',chap(d.ch).name+' · бос розділу'],[d.foe,BST[d.foe],'anger'],['lipa','Ми вже били тебе — поб\'ємо й тепер!','anger']]:[['nar','Розділ '+(d.ch+1)+' · '+chap(d.ch).name],...(d.th.ants?[['khvat','Вітаю, бджілки! Я Хвать, бригадир мурах. Допоможемо, чим зможемо!','joy'],['bublyk','Ха! Ваші фішки — тепер наші фішки!','anger'],['lipa','Тільки спробуй, Бублику!','anger']]:d.th.seal==='ice'?[['propoliska','Бррр, усе в кризі! Лід тріскає з двох разів — збирай фішки поруч.']]:d.th.seal==='rock'?[['viskunya','Тут камінь на камені. Кожен треба розбити тричі!']]:d.th.rescue?[['queen','У тутешніх коконах наші бджілки. Визволи їх!']]:[CHT[d.ch%CHT.length]])])}
+if(d.tm&&!save.seen.tmI){save.seen.tmI=1;persist();await talk([['mandrivka','Нектар сьогодні тече швидко! Ось пісковий годинник: ходи не рахуємо, рахуємо секунди.','joy'],['lipa','Ой, а якщо я задумаюся?','surprise'],['mandrivka','Не хвилюйся. Час піде лише після першого ходу, а поки фішки падають — він стоїть. За комбо додаються секунди!','joy']])}
+if(d.g==='ants'&&!save.seen.anI){save.seen.anI=1;persist();await talk([['khvat','Гей, бджілки! Я Хвать, бригадир мурах. Нам треба пройти через ваше поле, а дороги нема!','surprise'],['lipa','Чим допомогти?','joy'],['khvat','Збирай фішки на темних сотах — так прокладеш стежку. Можна з будь-якого кінця, а ми підемо слідом!','joy']])}
 if(TALK[n]&&!save.seen[n]){await talk(TALK[n].pre);save.seen[n]=1;persist()}
-{const lk=live().lose;if(lk.n===n&&lk.k>=5&&!d.easy){d.mv+=4;d.easy=1}}
+{const lk=live().lose;if(lk.n===n&&lk.k>=5&&!d.easy)ease(d)}
 const u=BOOST.find(b=>b.unlock===n&&n>1);
 if(u&&!save.seen['u'+n]){await modal(`<div class="unl"><img src="${WHO[u.who].img}" alt=""><img src="a/b_${u.id}.webp" alt=""></div><h2>Нове вміння: ${u.name}</h2><p>${u.d}<br>Заряджається від: ${TNAME[u.from]} × ${u.need}.</p>`,[['Чудово!','',1]]);save.seen['u'+n]=1;persist()}
 if(!save.help)await help();
-const pick=await preLevel(d);if(!pick)return;start(d,pick);if(d.easy)setTimeout(()=>toast('Віскуня трохи полегшила рівень: +4 ходи.','viskunya'),600)}
+const pick=await preLevel(d);if(!pick)return;start(d,pick);if(d.easy)setTimeout(()=>toast(`Віскуня трохи полегшила рівень: +${lim(d.tm?15:4,d)}.`,'viskunya'),600)}
 const SB=[{id:'bomb',n:'Медова бомба',img:'a/sp_bomb.webp'},{id:'line',n:'Медовий струмінь',img:'a/sp_line.webp'},{id:'moves',n:'+3 ходи',img:'a/s/token_moves.webp'}];
-const obsHtml=d=>{const o=[];if(d.wb)o.push('<span><img src="a/ov/web_dense.webp" alt="">павутина</span>');if(d.tk&&d.g!=='ticks'&&d.g!=='rescue')o.push((d.th||{}).spread==='vine'?'<span><img src="a/ov/vine_grown.webp" alt="">лоза</span>':'<span><img src="a/foe_tick.webp" alt="">кліщі</span>');if(d.thp&&d.g!=='threads')o.push('<span><img src="a/lock2.webp" alt="">нитки</span>');if(d.rb)o.push('<span>♻ соти перебудуються</span>');if(d.atk){const W=WHO[d.foe||d.f]||WHO.hornet,A={web:'плете павутину',tick:'кличе кліщів',move:'краде хід',charge:'краде заряд бустів',moss:'розводить мох',film:'кладе подвійний віск'}[W.atk]||((d.th||{}).seal==='ice'?'заморожує соти':'запечатує соти');o.push(`<span><img src="${W.img}" alt="">${A} кожні ${hod(d.atk)}</span>`)}return o.length?`<div class="obs">${o.join('')}</div>`:''};
+const obsHtml=d=>{const o=[];if(d.tm)o.push('<span><img src="a/timer_full.webp" alt="">на час, ходи без ліку</span>');if(d.wb)o.push('<span><img src="a/ov/web_dense.webp" alt="">павутина</span>');if(d.tk&&d.g!=='ticks'&&d.g!=='rescue')o.push((d.th||{}).spread==='vine'?'<span><img src="a/ov/vine_grown.webp" alt="">лоза</span>':'<span><img src="a/foe_tick.webp" alt="">кліщі</span>');if(d.thp&&d.g!=='threads')o.push('<span><img src="a/lock2.webp" alt="">нитки</span>');if(d.rb)o.push('<span>♻ соти перебудуються</span>');if(d.atk){const W=WHO[d.foe||d.f]||WHO.hornet,A={web:'плете павутину',tick:'кличе кліщів',move:'краде хід',charge:'краде заряд бустів',moss:'розводить мох',film:'кладе подвійний віск'}[W.atk]||((d.th||{}).seal==='ice'?'заморожує соти':'запечатує соти');o.push(`<span><img src="${W.img}" alt="">${A} кожні ${hod(d.atk)}</span>`)}return o.length?`<div class="obs">${o.join('')}</div>`:''};
 async function preLevel(d){
 const W=WHO[d.foe],chosen=new Set();
 const goal=d.g==='hornet'||d.g==='boss'?`<img src="${W.img}" alt=""><div style="text-align:left"><b>${d.g==='boss'?'Бос · ':''}${W.n}</b><br><span style="color:var(--muted)">здоров'я ${d.hp}</span></div>`
  :d.g==='collect'?Object.entries(d.need).map(([t,v])=>`<span class="gi"><img src="a/${t}.webp" alt="${TNAME[t]}">${v}</span>`).join('')
  :d.g==='rescue'?`<span class="gi"><img src="a/ov/cocoon_trapped.webp" alt="">визволи бджілок із коконів: ${d.tk}</span>`
  :d.g==='ticks'?((d.th||{}).spread==='vine'?`<span class="gi"><img src="a/ov/vine_grown.webp" alt="">прибери всю лозу: ${d.tk}</span>`:`<span class="gi"><img src="a/foe_tick.webp" alt="">прожени всіх кліщів: ${d.tk}</span>`)
+ :d.g==='ants'?`<span class="gi"><img src="a/ant_khvat_command.webp" alt="">проклади мурахам стежку через поле</span>`
  :d.g==='larva'?`<span class="gi"><img src="${DROPN[(d.th||{}).drop||'larva'][3]}" alt="">доведи донизу ${DROPN[(d.th||{}).drop||'larva'][0]}: ${d.lv}</span>`
  :d.g==='threads'?`<span class="gi"><img src="a/lock4.webp" alt="">порви всі нитки: ${d.thp.center?d.thp.th:d.thp.k*d.thp.th}</span>`
  :`<span class="gi"><img src="${sealIcon((d.th||{}).seal)}" alt="">${(d.th||{}).seal==='ice'?'розтопи весь лід':(d.th||{}).seal==='rock'?'розбий усе каміння':'розпечатай усі соти'+(d.ch>0?' (дві плівки!)':'')}</span>`;
 const sbs=SB.map(b=>{const n=save.inv[b.id]||0;return`<button class="sb" data-id="${b.id}" ${n?'':'disabled'} aria-label="${b.n}"><img src="${b.img}" alt=""><b>${n}</b></button>`}).join('');
-const p=modal(`<div class="plv"><h2>${d.tag||(d.hive!=null?'Завдання майстерні '+(d.hive+1):d.secret?'Таємний рівень':'Рівень '+d.n)}<small>${d.hive!=null?'Нагорода: '+d.reward+' меду':d.live?'Особливий рівень':chap(d.ch).name} · ${hod(d.mv)}</small></h2><div class="pgoal">${goal}</div>${obsHtml(d)}${d.hive==null?`${save.stars[d.n]?`<p style="margin:2px 0">Твій рекорд: ${recStars(d.n)}</p>`:''}${starList(d)}`:''}<p style="margin:4px 0">Візьми з собою на старт:</p><div class="sbs">${sbs}</div></div>`,[['Почати','',1],['Назад','alt',0]]);
+const p=modal(`<div class="plv"><h2>${d.tag||(d.hive!=null?'Завдання майстерні '+(d.hive+1):d.secret?'Таємний рівень':'Рівень '+d.n)}<small>${d.hive!=null?'Нагорода: '+d.reward+' меду':d.live?'Особливий рівень':chap(d.ch).name} · ${lim(d.mv,d)}</small></h2><div class="pgoal">${goal}</div>${obsHtml(d)}${d.hive==null?`${save.stars[d.n]?`<p style="margin:2px 0">Твій рекорд: ${recStars(d.n)}</p>`:''}${starList(d)}`:''}<p style="margin:4px 0">Візьми з собою на старт:</p><div class="sbs">${sbs}</div></div>`,[['Почати','',1],['Назад','alt',0]]);
 $('mBox').querySelectorAll('.sb').forEach(el=>el.onclick=()=>{const id=el.dataset.id;chosen.has(id)?chosen.delete(id):chosen.add(id);el.classList.toggle('on',chosen.has(id))});
 const v=await p;if(!v)return null;for(const id of chosen)save.inv[id]--;persist();return chosen}
 function start(d,pick=new Set()){
@@ -1469,17 +1491,18 @@ if(d.seal)for(const q of ALL)if(SEALS[d.seal](q))setSeal(at(...q),st.sealSkin===
 st.thHit=new Set();
 if(d.thp){let cells;if(d.thp.center){cells=[CEN];setT(at(...CEN),TYPES[d.thp.token%6])}else{const ring=ALL.filter(q=>dist(q,CEN)===2);const k=Math.min(d.thp.k,ring.length);cells=Array.from({length:k},(_,i)=>ring[Math.floor(i*ring.length/k)])}
  for(const q of cells)if(at(...q))setTh(at(...q),d.thp.th)}
+if(d.g==='ants'){st.path=mkPath(d.trail);st.lit=new Set();st.front=0;drawTrail()}
 if(d.lv){st.lvNeed=d.lv;st.lvQ=d.lv;st.lvOn=Math.min(3,d.lv);const cols=[...Array(COLS).keys()].filter(c=>PRES[c].length>2).sort(()=>Math.random()-0.5).slice(0,st.lvOn);for(const c of cols){setT(at(c,PRES[c][0]),'larva');st.lvQ--}}
-const freeC=()=>ALL.filter(q=>{const p=at(...q);return p&&ok(p)&&!p.th&&!p.wb&&!p.sp&&p.t!=='larva'&&key(q)!==key(CEN)});
+const freeC=()=>ALL.filter(q=>{const p=at(...q);return p&&ok(p)&&!p.th&&!p.wb&&!p.sp&&p.t!=='larva'&&key(q)!==key(CEN)&&!st.path?.some(x=>key(x)===key(q))});
 if(d.tk){const f=freeC().filter(q=>q[1]>=2);for(let i=0;i<d.tk&&f.length;i++)setTk(at(...f.splice(rnd(f.length),1)[0]),1)}
 if(d.wb){const f=freeC();for(let i=0;i<d.wb&&f.length;i++)setWb(at(...f.splice(rnd(f.length),1)[0]),1)}
 markExits();if(!findMove())reshuffle(true);
-if(pick.has('moves'))st.moves+=3;
+if(pick.has('moves'))st.moves+=st.tm?12:3;
 for(const id of['bomb','line'])if(pick.has(id)){const free=ALL.filter(q=>canMove(at(...q))&&!at(...q).sp&&at(...q).t!=='larva');const q=free[rnd(free.length)];if(q)setSp(at(...q),id,rnd(3))}
 if(pick.size)setTimeout(()=>floatTxt('Бусти на полі!',$('wrap')),600);
 ui();armHint();react.cool=0;
 const W=WHO[d.foe];
-setTimeout(()=>d.g==='rescue'?toast('Збирай фішки поруч із коконами — визволиш бджілок!','queen'):d.g==='ticks'&&st.tkSkin==='vine'?toast('Лоза розростається! Збирай фішки поруч, щоб її прибрати.','viskunya'):d.g==='ticks'?toast('Збирай фішки поруч із кліщами — вони втечуть!','propoliska'):d.g==='larva'?toast('Веди '+DROPN[dropK()][4]+' донизу, до світних сот!','queen'):d.g==='threads'?toast('Склади ряд через зашиту соту — нитка порветься!','viskunya'):d.g==='boss'?toast(W.n+' прилетів! Збий його здоров\'я.',d.foe):d.g==='collect'?toast('Збери все, що вгорі!'):d.g==='unseal'?toast(st.sealSkin==='ice'?'Розтопи весь лід — збирай фішки поруч!':st.sealSkin==='rock'?'Розбий усе каміння — кожен камінь тричі!':'Розпечатай усі соти з воском!'):toast(TIPS[d.n%TIPS.length]),350)}
+setTimeout(()=>d.g==='ants'?toast('Складай ряди на темних сотах стежки — ми підемо слідом!','khvat'):d.tm?toast('Час піде після першого ходу. Комбо додає секунди!','mandrivka'):d.g==='rescue'?toast('Збирай фішки поруч із коконами — визволиш бджілок!','queen'):d.g==='ticks'&&st.tkSkin==='vine'?toast('Лоза розростається! Збирай фішки поруч, щоб її прибрати.','viskunya'):d.g==='ticks'?toast('Збирай фішки поруч із кліщами — вони втечуть!','propoliska'):d.g==='larva'?toast('Веди '+DROPN[dropK()][4]+' донизу, до світних сот!','queen'):d.g==='threads'?toast('Склади ряд через зашиту соту — нитка порветься!','viskunya'):d.g==='boss'?toast(W.n+' прилетів! Збий його здоров\'я.',d.foe):d.g==='collect'?toast('Збери все, що вгорі!'):d.g==='unseal'?toast(st.sealSkin==='ice'?'Розтопи весь лід — збирай фішки поруч!':st.sealSkin==='rock'?'Розбий усе каміння — кожен камінь тричі!':'Розпечатай усі соти з воском!'):toast(TIPS[d.n%TIPS.length]),350)}
 
 function layout(){
 const w=$('wrap'),Wd=w.clientWidth,H=w.clientHeight;
@@ -1490,7 +1513,7 @@ Object.assign(b.style,{width:bw+'px',height:bh+'px',left:(Wd-bw)/2+'px',top:Math
 b.querySelectorAll('.cell').forEach(e=>e.remove());const cs=pcSize(),img=`url(a/base${save.skin|0}.webp)`;
 for(const[c,r]of ALL){const e=document.createElement('div');e.className='cell';e.id=`c${c}_${r}`;Object.assign(e.style,{width:cs+'px',height:cs+'px',left:cx(c,r)-cs/2+'px',top:cy(c,r)-cs/2+'px',backgroundImage:img});b.prepend(e)}
 if(grid)for(const q of ALL){const p=at(...q);if(p){sizePc(p);p.el.style.transition='none';place(p,...q)}}
-markExits();settle()}
+drawTrail();markExits();settle()}
 function markExits(){if(!st||st.lvNeed==null)return;for(let c=0;c<COLS;c++){const P=PRES[c];if(P.length)$(`c${c}_${P[P.length-1]}`)?.classList.add('exit')}}
 function pcSize(){return S*SQ*512/448}
 function sizePc(p){p.el.style.width=p.el.style.height=pcSize()+'px'}
@@ -1549,6 +1572,7 @@ let broke=0;for(const[k,q]of[...set]){const p=at(...q);if(p&&p.th){set.delete(k)
 if(broke){SND.thread();floatTxt(broke>1?`-${broke} нитки`:'-1 нитка',$('wrap'));liveOn('thread',{n:broke})}
 let unseal=0,n=0;const got={};
 const touched=new Set(),kd=new Set();for(const q of set.values())for(const d of DIRS){const m=nb(q[0],q[1],d);if(m&&!set.has(key(m))&&!touched.has(key(m))){const p=at(...m);if(p&&(p.seal||p.tk||p.wb)){touched.add(key(m));if(p.seal){kd.add(st.sealSkin);setSeal(p,p.seal-1);unseal++}else if(p.tk){kd.add(st.tkSkin);setTk(p,0);st.tkGone++;unseal++}else{kd.add('web');setWb(p,0);fx('web',p.el)}}}}
+if(st.path){for(const q of set.values())lay(q);for(const x of keep.values())lay(x.q)}
 for(const q of set.values()){const p=at(...q);if(!p)continue;n++;if(p.seal){kd.add(st.sealSkin);unseal++}if(p.tk){kd.add(st.tkSkin);st.tkGone++;unseal++}got[p.t]=(got[p.t]||0)+1;p.el.classList.add('pop')}
 for(const{q,sp,ax}of keep.values())setSp(at(...q),sp,ax);st.spMade+=keep.size;
 if(keep.size&&rnd(2))react('special');
@@ -1585,7 +1609,7 @@ if(combo>=2)floatTxt('Комбо ×'+combo,$('wrap'));
 ui()}
 async function cascade(moved){let combo=0;
 for(;;){/* ряд із самих зашитих сот, чиї нитки вже рвалися цим ходом, нічого не змінить: чекає наступного ходу */
- const runs=findRuns().filter(r=>r.cells.some(q=>!at(...q).th||!st.thHit.has(key(q))));if(!runs.length)break;combo++;st.maxCombo=Math.max(st.maxCombo,combo);
+ const runs=findRuns().filter(r=>r.cells.some(q=>!at(...q).th||!st.thHit.has(key(q))));if(!runs.length)break;combo++;st.maxCombo=Math.max(st.maxCombo,combo);st.cmb=Math.max(st.cmb|0,combo);
  const cnt=new Map();for(const r of runs)for(const q of r.cells)cnt.set(key(q),(cnt.get(key(q))||0)+1);
  const keep=new Map(),used=new Set(),mv=new Set(moved.map(key));
  const can=q=>{const p=at(...q);return p&&!p.sp&&!p.th&&!keep.has(key(q))};
@@ -1619,9 +1643,16 @@ const[A,B,C]=t,rot=()=>{const pa=at(...A);grid[A[0]][A[1]]=at(...C);grid[C[0]][C
 flashCells(t);rot();for(const x of t)place(at(...x),...x);await sleep(220);
 if(!findRuns().length){rot();rot();for(const x of t)place(at(...x),...x);await sleep(220);busy=false;armHint();return}
 useMove();await cascade(t);afterMove()}
-function useMove(){st.moves--;if(st.moves===3){SND.low();toast('Лишилося три ходи. Подумай гарненько!')}st.thHit=new Set();st.tkGone0=st.tkGone;ui()}
+function useMove(){st.on=1;st.cmb=0;if(!st.tm)st.moves--;if(!st.tm&&st.moves===3){SND.low();toast('Лишилося три ходи. Подумай гарненько!')}st.thHit=new Set();st.tkGone0=st.tkGone;ui()}
+/* годинник іде, лише коли гравець думає: під час анімацій, вікон і діалогів він стоїть */
+let tkT=0,tkA=0;
+setInterval(()=>{const t=performance.now(),dt=Math.min(300,t-tkT);tkT=t;const go=!!(st&&st.tm&&st.on&&!busy&&!document.hidden&&!$('game').hidden&&$('modal').hidden&&$('talk').hidden&&$('coach').hidden);$('tmImg').classList.toggle('go',go);if(!go)return;
+ tkA+=dt;if(tkA<1000)return;tkA-=1000;st.moves--;ui();
+ if(st.moves===10)toast('Ще десять секунд!');if(st.moves<=5&&st.moves>0)SND.tic();
+ if(st.moves<=0){st.moves=0;down=null;setSel(null);finish(false)}},100);
 async function afterMove(){
 st.moved++;
+if(st.tm&&st.cmb>1){const k=Math.min(6,2*(st.cmb-1));st.moves+=k;floatTxt('+'+sek(k),$('mstars'))}
 if(won())return finish(true);
 if(st.atk&&st.moved%st.atk===0)await attack();
 if(st.tkSpread&&st.tkGone===st.tkGone0)spreadTick();
@@ -1642,14 +1673,37 @@ for(const[c,r]of fresh){let t;do{t=rt();grid[c][r]={t}}while(matchAt(c,r));const
 settle();flashCells(fresh);await sleep(550);$('board').querySelectorAll('.grow').forEach(e=>e.classList.remove('grow'));
 if(findRuns().length)await cascade([]);if(!findMove())reshuffle();ui()}
 const thLeft=()=>ALL.reduce((a,q)=>a+(at(...q)?.th||0),0);
-function won(){if(st.g==='threads')return thLeft()===0;if(st.g==='ticks'||st.g==='rescue')return!ALL.some(q=>at(...q)?.tk);if(st.g==='larva')return st.lvNeed<=0;if(st.g==='hornet'||st.g==='boss')return st.hp<=0;if(st.g==='collect')return Object.values(st.need).every(v=>v<=0);return!ALL.some(q=>at(...q)&&at(...q).seal)}
+/* мурашина стежка: кожну соту шляху треба хоч раз звільнити від фішки, мурахи йдуть за прокладеним */
+const run3=q=>AXES.some(ax=>{let n=1;for(const s of[1,-1]){const d=ax.map(v=>v*s);let x=q;while((x=nb(...x,d)))n++}return n>=3});
+function mkPath(L){let best=[];const okS=new Set(ALL.filter(run3).map(key)),free=[...okS].map(k=>k.split(',').map(Number));
+ /* випадкова стежка, що не торкається сама себе; з багатьох спроб беремо найдовшу до L */
+ for(let t=0;t<400&&best.length<L;t++){const P=[free[rnd(free.length)]],on=new Set([key(P[0])]);
+  while(P.length<L){const q=P[P.length-1],o=DIRS.map(d=>nb(...q,d)).filter(n=>n&&okS.has(key(n))&&!on.has(key(n))&&DIRS.every(d=>{const m=nb(...n,d);return!m||key(m)===key(q)||!on.has(key(m))}));if(!o.length)break;const n=o[rnd(o.length)];P.push(n);on.add(key(n))}
+  if(P.length>best.length)best=P}
+ return best}
+const litK=()=>{let i=0;while(i<st.path.length&&st.lit.has(key(st.path[i])))i++;return i},pathLeft=()=>st.path.length-st.lit.size;
+function drawTrail(){const b=$('board');b.querySelectorAll('.trail,.antw').forEach(e=>e.remove());if(!st?.path)return;
+ const hex=(q,k)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-90);return(cx(...q)+Math.cos(a)*S*k).toFixed(1)+','+(cy(...q)+Math.sin(a)*S*k).toFixed(1)}).join(' '),ln=st.path.map(q=>cx(...q).toFixed(1)+','+cy(...q).toFixed(1)).join(' '),e=st.path[st.path.length-1],fx_=cx(...e)+S*.34,fy=cy(...e)-S*1.12;
+ b.insertAdjacentHTML('beforeend',`<svg class="trail" width="${b.clientWidth}" height="${b.clientHeight}"><polyline class="ln" points="${ln}" stroke="#5b3513" stroke-width="${S*.36}" opacity=".7"/><polyline class="ln" points="${ln}" stroke="#ffd97a" stroke-width="${S*.1}" stroke-dasharray="${S*.16} ${S*.2}"/>${st.path.map(q=>`<polygon id="t${key(q).replace(',','_')}" class="${st.lit.has(key(q))?'lit':''}" points="${hex(q,.84)}"/>`).join('')}</svg>`);
+ const sv=b.lastElementChild,fp=b.querySelector('.pc');if(fp)b.insertBefore(sv,fp);
+ b.insertAdjacentHTML('beforeend',`<svg class="trail" style="z-index:3" width="${b.clientWidth}" height="${b.clientHeight}"><path d="M${fx_} ${fy+S*.75}V${fy}" stroke="#6b3f17" stroke-width="${S*.09}" stroke-linecap="round"/><path d="M${fx_} ${fy}h${S*.66}l${-S*.16} ${S*.23}l${S*.16} ${S*.23}h${-S*.66}z" fill="#c8372d" stroke="#fff0c9" stroke-width="1.5" stroke-dasharray="3 2" stroke-linejoin="round"/></svg>`);
+ st.ants=[0,1,2].map(i=>{const a=document.createElement('div');a.className='antw';a.style.width=S*(i?.62:.74)+'px';a.innerHTML='<img src="a/ant.webp" alt="">';b.appendChild(a);return a});putAnts(st.front,true)}
+/* колона: перша мураха на сходинці i, решта позаду */
+function putAnts(i,now){st.ants.forEach((a,k)=>{const j=i-k,P=st.path,q=P[Math.max(0,Math.min(P.length-1,j))],nx=P[Math.min(P.length-1,Math.max(1,j))],pv=P[Math.min(P.length-2,Math.max(0,j-1))],w=S*(k?.62:.74),off=j<0?-j*S*.5:0,fl=cx(...nx)>cx(...pv)?-1:1;
+ if(now)a.style.transition='none';a.style.transform=`translate(${cx(...q)-w/2+off*(fl)}px,${cy(...q)+S*.62-w*.86}px) scaleX(${fl})`;if(now){void a.offsetWidth;a.style.transition=''}})}
+async function march(){if(st.mar)return;const s=st;s.mar=1;while(st===s&&s.front<litK()-1){s.front++;s.ants.forEach(a=>a.classList.add('walk'));putAnts(s.front);SND.step(s.front);await sleep(s.rush?125:250)}if(st===s){s.ants.forEach(a=>a.classList.remove('walk'));s.mar=0}}
+function lay(q){const k=key(q);if(!st.path||st.lit.has(k)||!st.path.some(x=>key(x)===k))return;st.lit.add(k);$('t'+k.replace(',','_'))?.classList.add('lit');march()}
+/* Рудий Бублик розкидає ще не пройдені ділянки стежки */
+function scatter(n){const f=litK(),L=st.path.filter((q,i)=>i>f&&st.lit.has(key(q)));let k=0;while(n-->0&&L.length){const q=L.splice(rnd(L.length),1)[0];st.lit.delete(key(q));$('t'+key(q).replace(',','_'))?.classList.remove('lit');fx('smoke',at(...q)?.el||$('foe'));k++}return k}
+function won(){if(st.g==='ants')return pathLeft()===0;if(st.g==='threads')return thLeft()===0;if(st.g==='ticks'||st.g==='rescue')return!ALL.some(q=>at(...q)?.tk);if(st.g==='larva')return st.lvNeed<=0;if(st.g==='hornet'||st.g==='boss')return st.hp<=0;if(st.g==='collect')return Object.values(st.need).every(v=>v<=0);return!ALL.some(q=>at(...q)&&at(...q).seal)}
 async function attack(){
 const W=WHO[st.foe],kind=W.atk||'seal',c=ALL.map(q=>at(...q)).filter(p=>ok(p)&&!p.sp&&p.t!=='larva'&&!p.wb&&!p.th);if(!c.length)return;
 const f=$('foe');if(f){f.classList.remove('atk');void f.offsetWidth;f.classList.add('atk');SND.attack(kind);if(W.atkImg){f.src=W.atkImg;clearTimeout(f._a);f._a=setTimeout(()=>{if(f.src.endsWith(W.atkImg.slice(2)))f.src=W.img},700)}}await sleep(280);
 const k=st.g==='boss'&&st.phase===2?2:1,pickC=()=>c.splice(rnd(c.length),1)[0];
-if(kind==='web'){for(let i=0;i<k+1&&c.length;i++){const p=pickC();setWb(p,1);fx('web',p.el)}toast(W.n+' обплутує соти павутиною!',st.foe)}
+if(st.path&&scatter(st.atk<4?2:1))toast('Рудий Бублик розкидав шматок стежки!','bublyk');
+else if(kind==='web'){for(let i=0;i<k+1&&c.length;i++){const p=pickC();setWb(p,1);fx('web',p.el)}toast(W.n+' обплутує соти павутиною!',st.foe)}
 else if(kind==='tick'){for(let i=0;i<k&&c.length;i++){const p=pickC();setTk(p,1)}toast(W.n+' кличе кліщів!',st.foe)}
-else if(kind==='move'&&st.moves>3){st.moves--;floatTxt('-1 хід',$('wrap'));toast(W.n+' вкрала хід!',st.foe)}
+else if(kind==='move'&&st.moves>3){st.moves-=st.tm?3:1;floatTxt(st.tm?'-3 секунди':'-1 хід',$('wrap'));toast(W.n+(st.tm?' вкрала трохи часу!':' вкрала хід!'),st.foe)}
 else if(kind==='charge'&&BOOST.some(b=>unlocked(b)&&st.charge[b.id]>0)){const bs=BOOST.filter(b=>unlocked(b)&&st.charge[b.id]>0),b=bs[rnd(bs.length)];st.charge[b.id]=Math.max(0,st.charge[b.id]-4);toast(`${W.n} поцупила заряд «${b.name}»!`,st.foe)}
 else{const sk=kind==='moss'?'moss':null;for(let i=0;i<k&&c.length;i++,st.sealed++)setSeal(pickC(),kind==='film'?2:st.sealSkin==='rock'?2:st.ch>0&&rnd(3)===0&&!sk?2:1,sk);
  toast(W.n+(kind==='moss'?' розводить мох на сотах!':st.sealSkin==='ice'?' заморожує соту!':k>1?' запечатує дві соти!':' запечатує соту!'),st.foe)}
@@ -1690,8 +1744,8 @@ if(!won()){
  if(b.id==='swarm'&&A('a2'))giveSp(1,'bomb');
  if(b.id==='cross'&&A('a2')){const p=at(...q);if(p&&canMove(p)&&!p.sp&&p.t!=='larva')setSp(p,'bomb');else giveSp(1,'bomb')}
  if(b.id==='cure'&&A('a2'))giveSp(2,'line');
- if(b.id==='cross'&&A('a3')){st.moves+=2;floatTxt('+2 ходи',$('wrap'))}
- if(b.id==='wave'&&A('a3')){st.moves+=1;floatTxt('+1 хід',$('wrap'))}}
+ if(b.id==='cross'&&A('a3')){const k=st.tm?8:2;st.moves+=k;floatTxt('+'+lim(k,st),$('wrap'))}
+ if(b.id==='wave'&&A('a3')){const k=st.tm?4:1;st.moves+=k;floatTxt('+'+lim(k,st),$('wrap'))}}
 if(won())return finish(true);if(!findMove())reshuffle();ui();busy=false;armHint()}
 
 /* ----- панелі ----- */
@@ -1700,17 +1754,19 @@ const g=$('goal'),W=WHO[st.foe];
 if(st.g==='hornet'||st.g==='boss')g.innerHTML=`<div class="gl"><div class="t"><span>${st.n} · ${st.g==='boss'?'Бос ':''}${W.n}</span><span id="hpTxt"></span></div><div class="hp"><i id="hpBar"></i></div></div><img class="foe" id="foe" src="${W.img}" alt="${W.n}">`;
 else if(st.g==='collect')g.innerHTML=`<div class="gl"><div class="t"><span>Рівень ${st.n} · збери</span></div><div class="need" id="needBox"></div></div>`;
 else if(st.g==='ticks'||st.g==='rescue')g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · ${st.g==='rescue'?'визволи бджілок':st.tkSkin==='vine'?'прибери лозу':'прожени кліщів'}</span></div><div class="need"><span><img src="${TKI[st.tkSkin]}" alt=""><b id="tkTxt"></b></span></div></div>`;
+else if(st.g==='ants')g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · стежка</span></div><div class="need"><span><img src="a/ant.webp" alt=""><b id="anTxt"></b></span></div></div><img class="foe" id="foe" src="${WHO[st.atk?'bublyk':'khvat'].img}" alt="">`;
 else if(st.g==='larva')g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · ${DROPN[dropK()][2]}</span></div><div class="need"><span><img src="${DROPN[dropK()][3]}" alt=""><b id="lvTxt"></b></span></div></div>`;
 else if(st.g==='threads')g.innerHTML=`<div class="gl"><div class="t"><span>${st.hive!=null?'Майстерня':lvlName()} · порви нитки</span></div><div class="need"><span><img src="a/lock4.webp" alt=""><b id="thTxt"></b></span></div></div>`;
 else g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · ${st.sealSkin==='ice'?'розтопи лід':st.sealSkin==='rock'?'розбий каміння':'розпечатай'}</span></div><div class="need"><span><img src="${sealIcon(st.sealSkin)}" alt=""><b id="sealTxt"></b></span></div></div>`}
 const lvlName=()=>st.tag?st.tag.split(' · ')[0]:st.secret?'Таємний':'Рівень '+st.n;
 function ui(){
-$('movesTxt').textContent=st.moves;$('movesTxt').classList.toggle('low',st.moves<=3);
+$('movesTxt').textContent=st.moves;$('movesTxt').classList.toggle('low',st.moves<=(st.tm?10:3));$('movesU').textContent=st.tm?'сек':pl(st.moves,'хід','ходи','ходів');$('tmImg').hidden=!st.tm;if(st.tm){const f=st.moves/st.mv,i=f>.66?'full':f>.2?'half':'empty';if($('tmImg').dataset.i!==i){$('tmImg').dataset.i=i;$('tmImg').src=`a/timer_${i}.webp`}}
 $('mstars').hidden=!st.rules;if(st.rules)$('mstars').querySelectorAll('img').forEach((im,i)=>im.classList.toggle('off',i>0&&!starState(st.rules[i],false)));
 if($('hpBar')){$('hpBar').style.width=st.hp/st.max*100+'%';$('hpTxt').textContent=st.hp+' / '+st.max}
 if($('needBox'))$('needBox').innerHTML=Object.entries(st.need).map(([t,v])=>`<span class="${v?'':'ok'}"><img src="a/${t}.webp" alt="${TNAME[t]}">${v||'✓'}</span>`).join('');
 if($('thTxt'))$('thTxt').textContent='ще '+thLeft();
 if($('tkTxt'))$('tkTxt').textContent=ALL.filter(q=>at(...q)?.tk).length;
+if($('anTxt'))$('anTxt').textContent='ще '+pathLeft();
 if($('lvTxt'))$('lvTxt').textContent='ще '+st.lvNeed;
 if($('sealTxt'))$('sealTxt').textContent=ALL.filter(q=>at(...q)&&at(...q).seal).length;
 $('bar').querySelectorAll('.bst').forEach(el=>{const b=BOOST.find(x=>x.id===el.dataset.id),v=st.charge[b.id];el.querySelector('.meter i').style.width=v/needOf(b)*100+'%';el.classList.toggle('full',v>=needOf(b)&&!el.classList.contains('lock'));el.classList.toggle('armed',armed===b.id)});
@@ -1721,31 +1777,34 @@ function clearHint(){clearTimeout(hT);$('board').querySelectorAll('.hint').forEa
 
 /* ----- кінець рівня ----- */
 async function finish(win){
-busy=true;clearHint();await sleep(350);SND[win?'win':'lose']();
+busy=true;clearHint();
+/* перед вікном перемоги мурахи добігають до прапорця */
+if(win&&st.path&&!pathLeft()){st.rush=1;st.ants.forEach(a=>a.style.transitionDuration='.13s');march();while(st.front<st.path.length-1)await sleep(60);await sleep(250)}
+await sleep(350);SND[win?'win':'lose']();
 if(st.live){await liveFinish(win);return}
 if(st.hive!=null){const i=st.hive;
- if(win){const bonus=st.reward+st.moves*2;save.honey+=bonus;HV().done[i]=1;let gift='';if(!HV().bonus&&hiveLv(HI).every((_,k)=>HV().done[k])){HV().bonus=1;save.hive.mats.Lantern=(save.hive.mats.Lantern||0)+1;save.hive.mats.Rushnyk=(save.hive.mats.Rushnyk||0)+1;gift='<br><b>Усі замовлення виконано!</b> Подарунок: ліхтар і рушник.'}persist();
+ if(win){const bonus=st.reward+mvB()*2;save.honey+=bonus;HV().done[i]=1;let gift='';if(!HV().bonus&&hiveLv(HI).every((_,k)=>HV().done[k])){HV().bonus=1;save.hive.mats.Lantern=(save.hive.mats.Lantern||0)+1;save.hive.mats.Rushnyk=(save.hive.mats.Rushnyk||0)+1;gift='<br><b>Усі замовлення виконано!</b> Подарунок: ліхтар і рушник.'}persist();
   const v=await modal(`<img class="hero" src="a/lipa_full.webp" alt=""><h2>Нитки порвано!</h2><p>+${bonus} меду для відбудови вулика${gift}</p>`,[['До майстерні','',1],['До вулика','alt',0]]);show(v?'work':'hive')}
- else{const v=await modal(`${faceHero('lipa',7)}<h2>Ходи скінчилися</h2><p>Лишилося ниток: ${thLeft()}</p>`,[['Спробувати ще','',1],['До майстерні','alt',0]]);if(v)openHiveLevel(i);else show('work')}
+ else{const v=await modal(`${faceHero('lipa',7)}<h2>${noMv()}</h2><p>Лишилося ниток: ${thLeft()}</p>`,[['Спробувати ще','',1],['До майстерні','alt',0]]);if(v)openHiveLevel(i);else show('work')}
  return}
 if(st.secret){const ch=st.ch;
- if(win){beeSwarm();const res=st.devWin?[true,true,true]:st.rules.map(r=>starState(r,true)),stars=res.filter(Boolean).length;save.secret=save.secret||{};const first=!save.secret[ch];save.secret[ch]=Math.max(save.secret[ch]||0,stars);save.honey+=20+st.moves*2;persist();
+ if(win){beeSwarm();const res=st.devWin?[true,true,true]:st.rules.map(r=>starState(r,true)),stars=res.filter(Boolean).length;save.secret=save.secret||{};const first=!save.secret[ch];save.secret[ch]=Math.max(save.secret[ch]||0,stars);save.honey+=20+mvB()*2;persist();
   if(first)await openChest('Таємницю розгадано!',chap(ch).name+' · таємний рівень',{honey:200+ch*10,bomb:1,line:1,moves:1});
   else await modal(`<img class="hero" src="a/node_secret_open.webp" alt=""><h2>Таємний рівень пройдено!</h2><div class="stars">${[1,2,3].map(i=>`<img src="a/ui_star.webp" alt="" class="${i<=stars?'':'off'}">`).join('')}</div>`,[['На мапу','',1]]);
   show('map')}
  else{const v=await modal(`${faceHero('lipa',7)}<h2>Таємниця вислизнула</h2><p>Спробуй ще раз — таємний рівень нікуди не дінеться.</p>`,[['Ще раз','',1],['На мапу','alt',0]]);if(v)openLevel(st.n);else show('map')}
  return}
-if(win){beeSwarm();const res=st.devWin?[true,true,true]:st.rules.map(r=>starState(r,true)),stars=res.filter(Boolean).length,bonus=5+st.moves*2+(stars-1)*10;save.honey+=bonus;save.stars[st.n]=Math.max(save.stars[st.n]||0,stars);if(st.n===save.level&&save.level<TOTAL+1)save.level++;live().lose={n:0,k:0};liveOn('win',{stars,noboost:!st.boostUsed,sp:st.spMade});persist();
+if(win){beeSwarm();const res=st.devWin?[true,true,true]:st.rules.map(r=>starState(r,true)),stars=res.filter(Boolean).length,bonus=5+mvB()*2+(stars-1)*10;save.honey+=bonus;save.stars[st.n]=Math.max(save.stars[st.n]||0,stars);if(st.n===save.level&&save.level<TOTAL+1)save.level++;live().lose={n:0,k:0};liveOn('win',{stars,noboost:!st.boostUsed,sp:st.spMade});persist();
  if(TALK[st.n]?.post&&!save.seen['p'+st.n]){await talk(TALK[st.n].post);save.seen['p'+st.n]=1;persist()}
  if(st.g==='boss'&&!save.seen['chr'+st.ch])await chapterReward(st.ch);
- const next=BOOST.find(b=>b.unlock===st.n+1),hero=st.n===TOTAL||st.n===36?'<img class="hero" src="a/queen_awake.webp" alt="Королева">':st.g==='boss'?`<img class="hero" src="${WHO[st.foe].def||WHO[st.foe].hurt}" alt="">`:'<img class="hero" src="a/lipa_full.webp" alt="Ліпа">';
- const v=await modal(`${hero}<h2>${st.n===36?'Королева прокинулась!':st.n===TOTAL?'Пасіка вільна!':st.g==='boss'?WHO[st.foe].n+' переможений!':'Рівень пройдено!'}</h2><div class="stars">${[1,2,3].map(i=>`<img src="a/ui_star.webp" alt="" class="${i<=stars?'':'off'}">`).join('')}</div>${starList(st,res)}<p>+${bonus} меду · ${hod(st.moves)} ${pl(st.moves,'лишився','лишилося','лишилося')}${stars<3?'<br>Можна переграти й зібрати всі зірки!':''}${next?`<br>Далі на тебе чекає ${WHO[next.who].n} з новим бустом!`:''}</p>`,st.n<TOTAL?[['Далі','',1],...(stars<3?[['Переграти','soft','again']]:[]),['Мапа','alt',0]]:[...(stars<3?[['Переграти','soft','again']]:[]),['На мапу','',0]]);
+ const next=BOOST.find(b=>b.unlock===st.n+1),hero=st.n===TOTAL||st.n===36?'<img class="hero" src="a/queen_awake.webp" alt="Королева">':st.g==='boss'?`<img class="hero" src="${WHO[st.foe].def||WHO[st.foe].hurt}" alt="">`:`<img class="hero" src="a/${st.g==='ants'?'ant_khvat_joy':'lipa_full'}.webp" alt="">`;
+ const v=await modal(`${hero}<h2>${st.n===36?'Королева прокинулась!':st.n===TOTAL?'Пасіка вільна!':st.g==='boss'?WHO[st.foe].n+' переможений!':st.g==='ants'?'Мурахи пройшли!':'Рівень пройдено!'}</h2><div class="stars">${[1,2,3].map(i=>`<img src="a/ui_star.webp" alt="" class="${i<=stars?'':'off'}">`).join('')}</div>${starList(st,res)}<p>+${bonus} меду · ${lim(st.moves,st)} ${pl(st.moves,st.tm?'лишилась':'лишився',st.tm?'лишились':'лишилося','лишилося')}${stars<3?'<br>Можна переграти й зібрати всі зірки!':''}${next?`<br>Далі на тебе чекає ${WHO[next.who].n} з новим бустом!`:''}</p>`,st.n<TOTAL?[['Далі','',1],...(stars<3?[['Переграти','soft','again']]:[]),['Мапа','alt',0]]:[...(stars<3?[['Переграти','soft','again']]:[]),['На мапу','',0]]);
  if(v==='again')openLevel(st.n);else if(v)openLevel(st.n+1);else{show('map');setTimeout(()=>maybeOffer('map'),500)}}
 else{const can=save.honey>=25,W=WHO[st.foe];{const lk=live().lose;if(lk.n===st.n)lk.k++;else{lk.n=st.n;lk.k=1}persist()}
- const v=await modal(`${faceHero(st.g==='hornet'||st.g==='boss'?W.face:'lipa',st.g==='hornet'||st.g==='boss'?4:7)}<h2>Ходи скінчилися</h2><p>${st.g==='hornet'||st.g==='boss'?`${W.n}: лишилося ${st.hp} здоров'я.`:'Ще трохи — і було б!'}${can?' Можна купити 5 ходів за 25 меду.':''}${live().lose.k>=3?`<br><b>Віскуня:</b> «${live().lose.k>=4?'Наступна спроба буде трохи легшою — додам 4 ходи.':'Ще дві спроби — і я трохи полегшу цей рівень.'}»`:''}</p>`,[...(can?[['+5 ходів · 25 меду','soft','more']]:[]),...(paidOk()&&live().lose.k>=3?[['Рятунок: +5 ходів · ≈ $0.99','soft','paid']]:[]),['Спробувати ще','','again'],['Мапа','alt','map']]);
- if(v==='paid'){if(await demoPay('Рятунок рівня','≈ $0.99')){st.moves+=5;ui();busy=false;armHint()}else{busy=false;finish(false)}}
- else if(v==='more'){save.honey-=25;st.moves+=5;ui();busy=false;armHint()}else if(v==='again')openLevel(st.n);else show('map')}}
-$('pause').onclick=async()=>{if(busy)return;const v=await modal('<h2>Пауза</h2><p>'+(st.hive!=null?'Майстерня':st.tag||'Рівень '+st.n)+' · '+hod(st.moves)+'</p>'+(st.rules?`<ul class="sc">${st.rules.map((r,i)=>`<li class="${i&&!starState(r,false)?'no':''}"><img src="a/ui_star.webp" alt="">${r.t}</li>`).join('')}</ul>`:''),[['Продовжити','',0],['Переграти','soft','again'],...(save.dev?[['DEV: перемога ★★★','alt','dwin'],['DEV: програш','alt','dlose'],['DEV: зарядити бусти','alt','dch']]:[]),['Соти','soft half','skin'],['Як грати','soft half','help'],['На мапу','alt half','map'],['У меню','alt half','menu']]);
+ const v=await modal(`${faceHero(st.g==='hornet'||st.g==='boss'?W.face:'lipa',st.g==='hornet'||st.g==='boss'?4:7)}<h2>${noMv()}</h2><p>${st.g==='hornet'||st.g==='boss'?`${W.n}: лишилося ${st.hp} здоров'я.`:'Ще трохи — і було б!'}${can?` Можна купити ${st.tm?'20 секунд':'5 ходів'} за 25 меду.`:''}${live().lose.k>=3?`<br><b>Віскуня:</b> «${live().lose.k>=4?`Наступна спроба буде трохи легшою — додам ${st.tm?'15 секунд':'4 ходи'}.`:'Ще дві спроби — і я трохи полегшу цей рівень.'}»`:''}</p>`,[...(can?[[(st.tm?'+20 секунд':'+5 ходів')+' · 25 меду','soft','more']]:[]),...(paidOk()&&live().lose.k>=3?[[`Рятунок: ${st.tm?'+20 секунд':'+5 ходів'} · ≈ $0.99`,'soft','paid']]:[]),['Спробувати ще','','again'],['Мапа','alt','map']]);
+ if(v==='paid'){if(await demoPay('Рятунок рівня','≈ $0.99')){st.moves+=st.tm?20:5;ui();busy=false;armHint()}else{busy=false;finish(false)}}
+ else if(v==='more'){save.honey-=25;st.moves+=st.tm?20:5;ui();busy=false;armHint()}else if(v==='again')openLevel(st.n);else show('map')}}
+$('pause').onclick=async()=>{if(busy)return;const v=await modal('<h2>Пауза</h2><p>'+(st.hive!=null?'Майстерня':st.tag||'Рівень '+st.n)+' · '+lim(st.moves,st)+'</p>'+(st.rules?`<ul class="sc">${st.rules.map((r,i)=>`<li class="${i&&!starState(r,false)?'no':''}"><img src="a/ui_star.webp" alt="">${r.t}</li>`).join('')}</ul>`:''),[['Продовжити','',0],['Переграти','soft','again'],...(save.dev?[['DEV: перемога ★★★','alt','dwin'],['DEV: програш','alt','dlose'],['DEV: зарядити бусти','alt','dch']]:[]),['Соти','soft half','skin'],['Як грати','soft half','help'],['На мапу','alt half','map'],['У меню','alt half','menu']]);
 if(v==='again'){if(st.hive!=null)openHiveLevel(st.hive);else openLevel(st.n);return}
 if(v==='dwin'){st.devWin=1;finish(true);return}if(v==='dlose'){st.moves=0;finish(false);return}if(v==='dch'){for(const b of BOOST)if(unlocked(b))st.charge[b.id]=needOf(b);renderBar();ui();return}if(v==='help')await help();if(v==='skin')await skinPicker();if(v==='map')show(st.hive!=null?'work':'map');if(v==='menu')toMenu()};
 function toMenu(){for(const s of['game','map','hive','work','squad','live'])$(s).hidden=true;$('splash').hidden=false;$('splash').classList.remove('hide');applySplash()}
@@ -2075,15 +2134,15 @@ $('lBody').addEventListener('click',async e=>{const b=e.target.closest('[data-a]
  persist();renderLive();liveRail()});
 /* --- кінець спеціальних рівнів --- */
 async function liveFinish(win){const L=live(),n=st.n,res=win?(st.devWin?[true,true,true]:st.rules.map(r=>starState(r,true))):[],stars=res.filter(Boolean).length;
- if(win){beeSwarm();liveOn('win',{stars,noboost:!st.boostUsed,sp:st.spMade});save.honey+=10+st.moves*2}
+ if(win){beeSwarm();liveOn('win',{stars,noboost:!st.boostUsed,sp:st.spMade});save.honey+=10+mvB()*2}
  if(st.live==='ev'){const s=evState();if(!s){show('map');return}const i=n-2000,first=!s.S.done[i];
   if(win){const g=(first?6:3)+stars*3;s.S.cur+=g;s.S.tot+=g;s.S.done[i]=Math.max(s.S.done[i]||0,stars);persist();
    const v=await modal(`<div class="evbig">${EVI(s.E)}</div><h2>${s.E.n}: рівень ${i+1}!</h2><div class="stars">${[1,2,3].map(k=>`<img src="a/ui_star.webp" alt="" class="${k<=stars?'':'off'}">`).join('')}</div><p>+${g} ${s.E.cur}${first?'':' (повторне проходження)'}</p>`,[...(i<EVN-1?[['Далі','',1]]:[]),['До події','alt',0]]);
    if(v)openLevel(n+1);else openLive('event')}
-  else{const v=await modal(`${faceHero('lipa',7)}<h2>Ходи скінчилися</h2><p>Свято ще триває — спробуй знову.</p>`,[['Ще раз','',1],['До події','alt',0]]);if(v)openLevel(n);else openLive('event')}return}
+  else{const v=await modal(`${faceHero('lipa',7)}<h2>${noMv()}</h2><p>Свято ще триває — спробуй знову.</p>`,[['Ще раз','',1],['До події','alt',0]]);if(v)openLevel(n);else openLive('event')}return}
  if(st.live==='wk'){const i=n-3000,W=L.week;if(W.wk!==WEEK()){W.wk=WEEK();W.done={};W.claim=0}
   if(win){W.done[i]=1;passXp(40);let extra='';if(Object.keys(W.done).length===5&&!W.claim){W.claim=1;save.honey+=250;const M=WMOD[WEEK()%WMOD.length];L.badges=[...new Set([...(L.badges||[]),M.n])];extra=`<br><b>Виклик тижня пройдено!</b> +250 меду й значок «${M.n}».`}persist();
-   const v=await modal(`${faceHero('zhalka',2)}<h2>Виклик: рівень ${i+1} з 5</h2><p>+${10+st.moves*2} меду${extra}</p>`,[...(i<4?[['Далі','',1]]:[]),['До виклику','alt',0]]);if(v)openLevel(n+1);else openLive('week')}
+   const v=await modal(`${faceHero('zhalka',2)}<h2>Виклик: рівень ${i+1} з 5</h2><p>+${10+mvB()*2} меду${extra}</p>`,[...(i<4?[['Далі','',1]]:[]),['До виклику','alt',0]]);if(v)openLevel(n+1);else openLive('week')}
   else{const v=await modal(`${faceHero('zhalka',7)}<h2>Не вийшло</h2><p>Виклик чекає до кінця тижня.</p>`,[['Ще раз','',1],['До виклику','alt',0]]);if(v)openLevel(n);else openLive('week')}return}
  if(st.live==='rm'){if(win){L.rm={wk:WEEK(),done:1};L.trophy[st.foe]=1;save.honey+=150;persist();await modal(`<img class="hero" src="${WHO[st.foe].def||WHO[st.foe].hurt}" alt=""><h2>Реванш виграно!</h2><p>${WHO[st.foe].n} лишає трофей у коморі. +150 меду.</p>`,[['До виклику','',1]]);openLive('week')}
   else{const v=await modal(`${faceHero(WHO[st.foe].face,4)}<h2>Бос вистояв</h2><p>Реванш можна повторювати, доки не переможеш цього тижня.</p>`,[['Ще раз','',1],['Назад','alt',0]]);if(v)openLevel(n);else openLive('week')}}}
