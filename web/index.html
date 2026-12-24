@@ -1135,9 +1135,9 @@ const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},nn=s=>PC[s[0]]+(s[1]==='#'?1:s[1]==='b'?
 for(const T of Object.values(TUNES)){T.ch=T.ch.split(' ').map(chord);T.ev=[];
  T.mel.split('|').forEach((b,i)=>{let p=i*T.bar;for(const x of b.split(' ')){const[n,d='1']=x.split(':');if(n!=='-')T.ev.push({p,m:midi(n),d:+d});p+=+d}});T.len=T.ch.length*T.bar}
 /* ----- основа ----- */
-function init(){if(ac)return true;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ac=new C();ac.onstatechange=()=>{if(ac.state==='running')ranAt=performance.now();api.onstate?.()};
+function init(){if(ac)return true;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;try{ac=new C({latencyHint:.06})}catch(_){ac=new C()}ac.onstatechange=()=>{if(ac.state==='running')ranAt=performance.now();api.onstate?.()};
  const cmp=ac.createDynamicsCompressor(),lp=flt('lowpass',7500,.3),hp=flt('highpass',95,.3);cmp.threshold.value=-16;cmp.ratio.value=3;cmp.attack.value=.01;lp.connect(hp).connect(cmp).connect(ac.destination);
- verb=ac.createConvolver();const L=ac.sampleRate*1.8|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){y+=.35*((Math.random()*2-1)-y);d[i]=y*(1-i/L)**3}}verb.buffer=ir;verb.connect(lp);
+ verb=ac.createConvolver();const L=ac.sampleRate*1.2|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){y+=.35*((Math.random()*2-1)-y);d[i]=y*(1-i/L)**3}}verb.buffer=ir;verb.connect(lp);
  const bus=(k,w)=>{const g=gain(S()[k]?VOL[k]:0),x=gain(w);g.connect(lp);g.connect(x).connect(verb);return g};
  mus=bus('music',.45);amb=bus('amb',.2);sfx=bus('sfx',.22);
  nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -1145,10 +1145,17 @@ function init(){if(ac)return true;const C=window.AudioContext||window.webkitAudi
 function gain(v){const g=ac.createGain();g.gain.value=v;return g}
 function flt(t,f,q){const x=ac.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x}
 function pan(v,o){if(!ac.createStereoPanner)return o;const p=ac.createStereoPanner();p.pan.value=v;p.connect(o);return p}
-function note(type,f,t,a,v,d,o,to){const x=ac.createOscillator(),g=gain(0);x.type=type;x.frequency.setValueAtTime(f,t);if(to)x.frequency.exponentialRampToValueAtTime(to,t+a+d*.7);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(0,t+a,d/4);x.connect(g).connect(o);x.start(t);x.stop(t+a+d*1.6)}
+let voices=0;
+function note(type,f,t,a,v,d,o,to){if(!baking&&voices>36&&v<.09)return;const x=ac.createOscillator(),g=gain(0);x.type=type;x.frequency.setValueAtTime(f,t);if(to)x.frequency.exponentialRampToValueAtTime(to,t+a+d*.7);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(0,t+a,d/4);x.connect(g).connect(o);if(!baking){voices++;x.onended=()=>voices--}x.start(t);x.stop(t+a+d*1.6)}
 function hiss(t,d,v,f,q,o,to,type='bandpass'){const s=ac.createBufferSource(),x=flt(type,f,q),g=gain(0);s.buffer=nb;s.loop=true;x.frequency.setValueAtTime(f,t);if(to)x.frequency.exponentialRampToValueAtTime(to,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.02,d*.3));g.gain.setTargetAtTime(0,t+d*.35,d/4);s.connect(x).connect(g).connect(o);s.start(t,Math.random()*.9);s.stop(t+d*1.7)}
+/* ----- запікання: будує звук в окремому контексті один раз, далі грає готовий буфер (одне джерело замість трьох і більше) ----- */
+let baking=false;
+function bake(sec,ch,sr,build){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return Promise.reject();const off=new OC(ch,sec*sr|0,sr),live=ac;ac=off;baking=true;try{build(off.destination)}finally{ac=live;baking=false}return off.startRendering()}
+const BK=new Map();
+function baked(n,sec,fn){return(m,t,d,v,o)=>{const k=n+m,b=BK.get(k);if(b&&b!==1){const s=ac.createBufferSource(),g=gain(v);s.buffer=b;s.connect(g).connect(o);s.start(t);return}
+ fn(m,t,d,v,o);if(!b){BK.set(k,1);bake(sec,1,24000,dst=>fn(m,0,d,1,dst)).then(x=>BK.set(k,x)).catch(()=>{})}}}
 /* ----- інструменти ----- */
 const I={
  bell(m,t,d,v,o){const f=hz(m);note('sine',f,t,.004,v*.8,1.7,o);note('sine',f*2,t,.003,v*.22,.9,o);note('sine',f*4.1,t,.002,v*.07,.25,o)},
@@ -1158,6 +1165,7 @@ const I={
   lg.gain.setValueAtTime(0,t+.2);lg.gain.linearRampToValueAtTime(f*.0035,t+.6);l.connect(lg).connect(x.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.62,t+.055);g.gain.linearRampToValueAtTime(v*.5,e-.05);g.gain.setTargetAtTime(0,e-.05,.06);
   x.connect(g);y.connect(yg).connect(g);g.connect(o);for(const n of[x,y,l]){n.start(t);n.stop(e+.4)}hiss(t,.09,v*.1,f*2,2,o)},
  pizz(m,t,d,v,o){const f=hz(m);note('triangle',f,t,.004,v,.32,o);note('sine',f*2,t,.003,v*.2,.14,o)}};
+for(const[n,sec]of[['bell',2.8],['kal',1.7],['harp',2.2],['pizz',.6]])I[n]=baked(n,sec,I[n]);
 /* ----- програвач: мелодія → повтор з іншим тембром → тиша, коли чути лише вулик ----- */
 const SPLSC=()=>scene==='title'||scene==='winter';
 let P=null,ord=0,cur=[55,67,71,74];
@@ -1175,9 +1183,12 @@ function sched(){if(!P||ac.state!=='running')return;const T=P.T,q=60/T.bpm,lim=n
 /* ----- життя вулика ----- */
 let hum=null,nextBee=0,nextBird=0,nextFoe=0,nextSwell=0;
 const HUM={title:.05,winter:.025,hive:.15,map:.05,game:.035,boss:.03};
-function humOn(){const g=gain(0),f=flt('lowpass',1100,.4),src=[];f.connect(g).connect(amb);
- for(let i=0;i<7;i++){const x=ac.createOscillator(),l=ac.createOscillator(),lg=gain(R(2,5)),v=gain(.16),a=ac.createOscillator(),ag=gain(.09);x.setPeriodicWave(bw);x.frequency.value=[196,208,221,233,239,247,262][i];l.frequency.value=R(.13,.5);a.frequency.value=R(.07,.3);l.connect(lg).connect(x.frequency);a.connect(ag).connect(v.gain);x.connect(v).connect(pan((i-3)/4,f));for(const n of[x,l,a])n.start();src.push(x,l,a)}
- hum={g,src};nextSwell=0}
+function humGraph(o){const f=flt('lowpass',1100,.4);f.connect(o);
+ for(let i=0;i<7;i++){const x=ac.createOscillator(),l=ac.createOscillator(),lg=gain(R(2,5)),v=gain(.16),a=ac.createOscillator(),ag=gain(.09);x.setPeriodicWave(bw);x.frequency.value=[196,208,221,233,239,247,262][i];l.frequency.value=R(.13,.5);a.frequency.value=R(.07,.3);l.connect(lg).connect(x.frequency);a.connect(ag).connect(v.gain);x.connect(v).connect(pan((i-3)/4,f));for(const n of[x,l,a])n.start()}}
+let humB=null;
+function humOn(){const g=gain(0);g.connect(amb);hum={g,src:[]};nextSwell=0;const h=hum,go=()=>{if(hum!==h)return;const s=ac.createBufferSource();s.buffer=humB;s.loop=true;s.connect(g);s.start();h.src.push(s)};if(humB)return go();
+ /* 12 с гудіння, кінець плавно переходить у початок */
+ bake(13,2,24000,humGraph).then(b=>{const n=24000,L=12*n;humB=ac.createBuffer(2,L,n);for(let c=0;c<2;c++){const x=b.getChannelData(c),y=humB.getChannelData(c);y.set(x.subarray(0,L));for(let i=0;i<n;i++){const k=i/n;y[i]=x[i]*Math.sqrt(k)+x[L+i]*Math.sqrt(1-k)}}go()}).catch(()=>{})}
 function humOff(){if(!hum)return;const h=hum;hum=null;h.g.gain.setTargetAtTime(0,now(),.4);setTimeout(()=>h.src.forEach(x=>x.stop()),2500)}
 /* бджола пролітає: зліва направо чи навпаки, ближче-далі, з ефектом Доплера */
 function bee(t,o,{f=R(215,265),d=R(1.5,2.8),v=.16,dir=pick([1,-1])}={}){const x=ac.createOscillator(),g=gain(0),lp=flt('lowpass',600,.6),w=ac.createOscillator(),wg=gain(f*.02),p=ac.createStereoPanner?ac.createStereoPanner():gain(1);x.setPeriodicWave(bw);
@@ -1209,7 +1220,7 @@ const V={
  bee(m,t,v,o){const f=hz(m+pick([0,2,4,5,7])-5);note('triangle',f,t,.016,v*.6,.11,o,f*R(1.03,1.1));note('sine',f*2,t,.02,v*.2,.09,o)}};
 function voice(w,t,v=1,o=sfx){const K=KIND[w];const n=v===1?1:3;for(let i=0;i<n;i++)K?V[K[0]](K[1],t+i*R(.17,.23),.2*v,pan(.35,o)):V.bee(PAL[w]||71,t+i*.13,.13*v,o)}
 /* ----- звуки гри ----- */
-const G=fn=>(...a)=>{if(ac&&S().sfx&&ac.state==='running')fn(now()+.005,...a)};
+const G=fn=>(...a)=>{if(ac&&S().sfx&&ac.state==='running')try{fn(now()+.015,...a)}catch(e){console.warn('звук',e)}};
 const tone=i=>{const c=cur.slice(1);return c[i%3]+12*(1+(i/3|0))};
 const duck=(t,d)=>{if(!S().music)return;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(VOL.music*.25,t,.08);mus.gain.setTargetAtTime(VOL.music,t+d,.5)};
 let lastHurt=0;
@@ -1231,7 +1242,7 @@ const api={STY,
  attack:G((t,k)=>(ATK[k]||ATK.seal)(t)),
  tap:G(t=>note('sine',620,t,.004,.13,.07,sfx,480)),
  pick:G(t=>note('sine',hz(tone(2)),t,.004,.1,.12,sfx)),
- swap:G(t=>{hiss(t,.14,.2,600,.8,sfx,1700)}),
+ swap:G(t=>{hiss(t,.12,.07,520,.8,sfx,1200);note('sine',hz(tone(0)),t,.012,.07,.09,sfx,hz(tone(1)))}),
  bad:G(t=>{note('sine',330,t,.008,.16,.1,sfx,300);note('sine',277,t+.11,.008,.16,.14,sfx,240)}),
  match:G((t,c=1,n=3)=>{const b=Math.min(6,c-1);hiss(t,.06,.06,1400,1,sfx);for(let i=0;i<Math.min(5,n);i++)I.kal(tone(b+i),t+i*.045,1,.2-i*.02,sfx)}),
  special:G(t=>{for(let i=0;i<6;i++)I.bell(tone(i+1),t+i*.05,1,.09,sfx)}),
@@ -1276,7 +1287,7 @@ const api={STY,
  lose:G(t=>{duck(t,2.2);[[76,0],[74,.26],[72,.52],[67,.86]].forEach(([m,p])=>I.flute(m,t+p,p>.8?.7:.24,.2,sfx));[48,55,64].forEach((m,i)=>I.harp(m+12,t+.86+i*.06,1,.12,sfx))})};
 /* вирівнювання гучності: множник на звук, заміряно на записі гри */
 {const quiet=w=>PAL[w]||!KIND[w]?1.8:/tik|sq|tw|yam|fl/.test(KIND[w][0])?1.6:.9,
- TR={page:3.4,swap:1.9,tap:1.2,brk:()=>1.8,creep:()=>1.5,special:()=>.65,match:()=>.85,grow:()=>.7,shuffle:()=>1.5,attack:()=>1.5,say:quiet,call:quiet,boost:k=>({cross:.6,wave:2.3,cure:1.7,sting:1.5})[k]||.9,thread:()=>1.4},T={};
+ TR={page:1.6,swap:1.3,tap:1.2,brk:()=>1.8,creep:()=>1.5,special:()=>.65,match:()=>.85,grow:()=>.7,shuffle:()=>1.5,attack:()=>1.5,say:quiet,call:quiet,boost:k=>({cross:.6,wave:2.3,cure:1.7,sting:1.5})[k]||.9,thread:()=>1.4},T={};
  for(const n in TR){const f=api[n],k=TR[n];api[n]=(...a)=>{if(!ac)return;const v=typeof k==='function'?k(a[0]):k,o=sfx;if(!T[v]){T[v]=gain(v);T[v].connect(o)}sfx=T[v];try{f(...a)}finally{sfx=o}}}}
 function apply(){const st=S().style;if(scene!==want||style0!==st){scene=want;style0=st;P=null;if(S().music)start();nextSwell=0}
  if(S().amb&&!hum)humOn();if(!S().amb)humOff();if(!tm)tm=setInterval(()=>{sched();life()},120)}
@@ -1335,7 +1346,7 @@ const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scro
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
 async function settings(){
-let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія 0.17</small>
+let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія 0.18</small>
 <div class="stiles">${tile('skin','honey',`<img src="a/base${save.skin||0}.webp" alt="">`,'Соти')}${tile('splash','blue','<span class="thumb" style="background-image:url(a/spl_dew.webp)"></span>','Заставка')}${tile('dlg','red','<span class="face" style="background-image:url(a/faces/lipa.webp)"></span>','Діалоги')}${tile('mus','teal',`<span class="nt">${NOTE}</span>`,'Музика і звуки')}${tile('help','green','<img src="a/pollen.webp" alt="">','Як грати')}${tile('boost','violet','<img src="a/b_sting.webp" alt="">','Бусти')}</div>
 ${togg('kid','Дитячий режим, без покупок',!!save.kid)}`,[...(save.dev?[['Розробник','soft','dev']]:[]),['Закрити','','x'],['Вийти в меню','lnk','menu'],['Скинути поступ','lnk','reset']]);
 $('ver').onclick=()=>{if(++tap<7)return;tap=0;save.dev=!save.dev;persist();devTag();floatAt(save.dev?'Режим розробника увімкнено':'Режим розробника вимкнено',innerWidth/2,innerHeight*0.3);[...$('mBox').querySelectorAll('.btn')].find(b=>b.textContent==='Закрити').click();setTimeout(settings,80)};
@@ -1500,7 +1511,7 @@ markExits();if(!findMove())reshuffle(true);
 if(pick.has('moves'))st.moves+=st.tm?12:3;
 for(const id of['bomb','line'])if(pick.has(id)){const free=ALL.filter(q=>canMove(at(...q))&&!at(...q).sp&&at(...q).t!=='larva');const q=free[rnd(free.length)];if(q)setSp(at(...q),id,rnd(3))}
 if(pick.size)setTimeout(()=>floatTxt('Бусти на полі!',$('wrap')),600);
-ui();armHint();react.cool=0;
+busy=false;ui();armHint();react.cool=0;
 const W=WHO[d.foe];
 setTimeout(()=>d.g==='ants'?toast('Складай ряди на темних сотах стежки — ми підемо слідом!','khvat'):d.tm?toast('Час піде після першого ходу. Комбо додає секунди!','mandrivka'):d.g==='rescue'?toast('Збирай фішки поруч із коконами — визволиш бджілок!','queen'):d.g==='ticks'&&st.tkSkin==='vine'?toast('Лоза розростається! Збирай фішки поруч, щоб її прибрати.','viskunya'):d.g==='ticks'?toast('Збирай фішки поруч із кліщами — вони втечуть!','propoliska'):d.g==='larva'?toast('Веди '+DROPN[dropK()][4]+' донизу, до світних сот!','queen'):d.g==='threads'?toast('Склади ряд через зашиту соту — нитка порветься!','viskunya'):d.g==='boss'?toast(W.n+' прилетів! Збий його здоров\'я.',d.foe):d.g==='collect'?toast('Збери все, що вгорі!'):d.g==='unseal'?toast(st.sealSkin==='ice'?'Розтопи весь лід — збирай фішки поруч!':st.sealSkin==='rock'?'Розбий усе каміння — кожен камінь тричі!':'Розпечатай усі соти з воском!'):toast(TIPS[d.n%TIPS.length]),350)}
 
@@ -1650,6 +1661,8 @@ setInterval(()=>{const t=performance.now(),dt=Math.min(300,t-tkT);tkT=t;const go
  tkA+=dt;if(tkA<1000)return;tkA-=1000;st.moves--;ui();
  if(st.moves===10)toast('Ще десять секунд!');if(st.moves<=5&&st.moves>0)SND.tic();
  if(st.moves<=0){st.moves=0;down=null;setSel(null);finish(false)}},100);
+/* якщо під час ходу щось зламалось, поле не лишається заблокованим */
+addEventListener('unhandledrejection',()=>{if(st&&busy&&!$('game').hidden)setTimeout(()=>{if($('modal').hidden&&$('talk').hidden&&grid&&ALL.every(q=>at(...q))){ui();busy=false;armHint()}},600)});
 async function afterMove(){
 st.moved++;
 if(st.tm&&st.cmb>1){const k=Math.min(6,2*(st.cmb-1));st.moves+=k;floatTxt('+'+sek(k),$('mstars'))}
