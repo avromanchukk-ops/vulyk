@@ -43,7 +43,7 @@ jobs:
           PASS=$(printf %s "$PASS" | tr -cd 'A-Za-z0-9-'); export PASS
           if [ -n "$PASS" ]; then
             echo "::add-mask::$PASS"
-            echo "Довжина пароля: ${#PASS} (має бути 24)"
+            echo "Довжина пароля: ${#PASS} (має бути 23)"
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/vulyk.jks.enc -out $RUNNER_TEMP/vulyk.jks -pass env:PASS
             echo "VULYK_KEYSTORE_FILE=$RUNNER_TEMP/vulyk.jks" >> $GITHUB_ENV
             echo "VULYK_KEYSTORE_PASSWORD=$PASS" >> $GITHUB_ENV
