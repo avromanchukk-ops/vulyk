@@ -13,10 +13,13 @@
 "a/ach/water.webp": "4a356fa14cc8389813b41132df93309ffd7d1f95",
 "a/ach/wax.webp": "dc158705e501da787eea592813541effdca66ac4",
 "a/ach/wings.webp": "5c91087c08ab04102307972103b34d7c87e2a3af",
+"a/ant.webp": "c23fcf3a337517b52eb06ceb9cec76d7ee7d6514",
 "a/ant_bublyk_attack.webp": "8b9be62373a63e7bbefaf54a017de06c7b10508c",
 "a/ant_bublyk_hurt.webp": "e151979c3f382d946b293e6f2256bbf980441c47",
 "a/ant_bublyk_idle.webp": "b6765b01f7e702ef5bebd540c4ce335a4a04f258",
+"a/ant_khvat_command.webp": "9ad8ccbdde98016afd9f4c3ad6967ca5ddd6c4b1",
 "a/ant_khvat_idle.webp": "71ca5588b311e2d23605bdfcba611cf44695d33f",
+"a/ant_khvat_joy.webp": "6319e110acaae4d8d60452585f08090ffa97ed52",
 "a/b_cross.webp": "2086749cc1eb897de4c24f2609e409f24a793628",
 "a/b_cure.webp": "57342b054f185f669d0cdd2b941c015f073a4245",
 "a/b_sting.webp": "13eab3ae03650c639e322f7ec1e0cdac852acc21",
@@ -284,6 +287,7 @@
 "a/m/map_wax_maze.webp": "b7bebcb527ad7e306a0d3f3f4d4f9b08721b053a",
 "a/m/map_winter_woods.webp": "e56d4f6157909328c795f203f49e5813d28ef1a1",
 "a/nectar.webp": "30816bb4c8de4fc01e609ee21bbdf5071d91dd80",
+"a/node_ant.webp": "5e2932123657de20dd5d2a549f1407bc9d9e72d9",
 "a/node_boss.webp": "1a64eff93829655617b9e4401c7cdc2ba739d03b",
 "a/node_complete.webp": "935c8d530cdbe9e0a941ab802cb28162457777fa",
 "a/node_current.webp": "c8902aa0f504523a1496fa3c7f1cf2233b1c0676",
@@ -291,6 +295,7 @@
 "a/node_rematch.webp": "78f63bcf48d2e7d8f5e9d0a733b17a2da869e0e8",
 "a/node_secret_hidden.webp": "26d7bf41a82ef4f5cb3ed41d80a35b6f5bbd17f6",
 "a/node_secret_open.webp": "d26b72b7cfb9ba1eb7d77d1dccd930513682a724",
+"a/node_timer.webp": "97e82819302c0394c3dc5d958d7ac63d2d5d19f8",
 "a/ov/acorn.webp": "4f2a85bc199e0cc5eaa9e00a1b4485fdf660d5ee",
 "a/ov/barrel.webp": "e24d13f5ce3b6560c3ee27fcd1b4fe7f13564c16",
 "a/ov/cocoon_free.webp": "f80b993a8d05d69c5e1baf5bdb4b0b0298c7458d",
@@ -359,6 +364,9 @@
 "a/tex/linen_red.webp": "941f76c6faf7d750ed50c36b2e7589c16ff5aed4",
 "a/tex/linen_teal.webp": "d39c3ede9a285982e6eb3f1532407ccfbde12756",
 "a/tex/linen_violet.webp": "b5f198c82aefbe536706909c5a2c9ef843501004",
+"a/timer_empty.webp": "b5567e76f1d5dbdcd1a14066ab76f1531adcace7",
+"a/timer_full.webp": "c0173cca00121a38c701ba1c6f090cea9afe795b",
+"a/timer_half.webp": "5d458b1ce79bfdf55949caa1ee19c080053552b3",
 "a/ui_pause.webp": "4e39e9cdd419251c50b3d1c065adf4d7c5e7e192",
 "a/ui_settings.webp": "23d060e7cfe1b49c9be49e609f7b5ba20805fe21",
 "a/ui_star.webp": "88182faa9c5400d5504f06c108505f8561c70dfc",
@@ -374,7 +382,7 @@
 "fonts/nunito-latin-700-normal.woff2": "fd0ec8a34598c34e0fcb4d2f5b9c06d318e994dc",
 "fonts/nunito-latin-800-normal.woff2": "bce64e85802fec83c63ac6b6f333fb3609e9c469",
 "fonts/nunito-latin-900-normal.woff2": "af8c841fe13e7352561679b5983d23b54b63b7fe",
-"index.html": "8ea673c4a475563dca33b3689fab79c08947ff4c"
+"index.html": "897e1ac0ae2e7def080870d34f7eb42854fe6cff"
 },
-"version": 9
+"version": 13
 }
