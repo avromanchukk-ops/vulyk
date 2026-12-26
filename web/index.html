@@ -82,7 +82,7 @@ img{-webkit-user-drag:none}
 .splv button{border:0;padding:0;border-radius:14px;overflow:hidden;background:#fff3dc;box-shadow:0 0 0 3px #e7c88c;font:inherit;color:#5a3a1e;font-weight:800;font-size:13px}
 .splv button.on{box-shadow:0 0 0 4px #c8372d}
 .splv i{display:block;aspect-ratio:3/4;background:center/cover}
-.splv span{display:block;padding:5px 2px}
+.splv span{display:block;padding:5px 2px}.splv.pn{grid-template-columns:repeat(3,1fr)}.splv.pn i{aspect-ratio:1;background-position:50% 40%}
 @keyframes kb{to{transform:scale(1.07) translateY(-1.5%)}}
 #splash h1{position:absolute;left:0;right:0;top:max(4vh,20px);margin:0;display:flex;justify-content:center;animation:drop 1s cubic-bezier(.2,1.6,.4,1) both}
 #splash h1 img{width:min(88vw,460px);filter:drop-shadow(0 8px 10px #3b241066);animation:sway 4s 1.2s ease-in-out infinite;transform-origin:50% 80%}
@@ -173,7 +173,8 @@ img{-webkit-user-drag:none}
 .trail polygon{fill:#4a2a10;fill-opacity:.86;stroke:#fff0c9;stroke-dasharray:5 4;stroke-width:2.2;transition:fill .4s,fill-opacity .4s}
 .trail polygon.lit{fill:#fff3bf;fill-opacity:.95;stroke:#e2711d}
 .antw{position:absolute;left:0;top:0;pointer-events:none;z-index:4;transition:transform .24s linear}
-.antw img{display:block;width:100%;filter:drop-shadow(0 2px 2px #0006)}
+.antw img,.antw .az{display:block;width:100%;filter:drop-shadow(0 2px 2px #0006)}
+.antw .az{aspect-ratio:190/220;background:url(a/z/ant.webp) 0 0/400% 100%}.antw.walk .az{animation:azw .4s steps(4) infinite}@keyframes azw{to{background-position-x:133.333%}}
 .antw.walk img{animation:antw .24s linear infinite}@keyframes antw{25%{transform:translateY(-7%) rotate(-5deg)}75%{transform:translateY(-3%) rotate(5deg)}}
 #wrap{flex:1;width:100%;position:relative;min-height:0;margin:8px 0 6px}
 #board{position:absolute;touch-action:none}
@@ -233,7 +234,7 @@ img{-webkit-user-drag:none}
 <style>
 #hive,#work{z-index:8;overflow:hidden;background:#7fb64a}
 .hpano{position:absolute;left:0;top:0;height:1920px;transform-origin:0 0;touch-action:pan-y}
-.hbg{position:absolute;left:0;top:0;width:100%;height:100%;background:url(a/hive/pano.webp) repeat-x 0 0/920px 1920px}
+.hbg{position:absolute;left:0;top:0;width:100%;height:100%;background-repeat:repeat-x}
 .hg{position:absolute;top:0;left:0;width:0;height:1920px;transform-origin:0 1080px}
 .hg>*{position:absolute}
 .hg.lock .hl{filter:grayscale(.75) brightness(.62)}
@@ -386,6 +387,7 @@ p.gold{background:none;box-shadow:none;color:#a0522d;font-weight:900;margin:8px 
 .evtrack{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 4px}
 .evst{flex:0 0 92px;border-radius:12px;background:#0001;padding:6px;text-align:center;font-size:11px}.evst b{display:block;font-size:15px}
 .evst.got{opacity:.5}.evst.can{background:#ffe9b0;box-shadow:0 0 0 2px var(--honey)}.evst .btn{margin-top:4px;min-height:30px;font-size:12px;padding:0 6px}
+.evlip{display:flex;align-items:center;gap:10px}.evlip img{width:112px;height:112px;object-fit:contain;flex:none}
 .evbig{width:96px;height:96px;margin:0 auto}.evbig svg,.evbig img{width:100%;height:100%;object-fit:contain}
 .ptrack{display:flex;flex-direction:column;gap:5px}
 .pst{display:grid;grid-template-columns:30px 1fr 1fr;gap:6px;align-items:stretch}
@@ -461,7 +463,7 @@ p.demo{font-size:12px;color:var(--muted);background:#0000000d;border-radius:10px
 <style>
 .modal{z-index:60;background:#2b1a0aa0;display:flex;align-items:center;justify-content:center;padding:18px}
 .modal>.felt{padding:22px 18px 18px;max-width:360px;width:100%;text-align:center;max-height:92vh;overflow-y:auto}
-.modal .hero{height:130px;max-width:100%;object-fit:contain}
+.modal .hero{height:clamp(130px,21vh,180px);max-width:100%;object-fit:contain}
 .modal .face.hero{width:140px;height:140px;margin:0 auto}
 .modal h2{margin:4px 0;font:700 24px/1.15 Lora,serif}
 .modal p{margin:6px 0 12px;color:var(--muted);font-size:15px}
@@ -694,6 +696,10 @@ const BOOST=[
 {id:'cure',name:'Зілля',from:'propolis',need:12,unlock:18,c:'#8a3d10',who:'propoliska',d:'Тапни фішку — зникнуть усі фішки цього типу.'}];
 
 /* персонажі: face — атлас міміки 3×3, img — повний зріст, hurt — поранений */
+const mdNow=()=>{const d=new Date();return(d.getMonth()+1)*100+d.getDate()},xmas=()=>{const d=mdNow();return d>=1215||d<=119};
+/* поза бджілки: на Різдво — святкова, у Ліпи ще купальська й осіння, решту року — радісна */
+const pz=n=>`a/p/${n}.webp`,pose=w=>{const d=mdNow();return pz(w==='queen'?'queen_welcome':w+(xmas()?'_xmas':w==='lipa'&&d>=620&&d<=710?'_kupala':w==='lipa'&&d>=901&&d<=1130?'_autumn':'_joy'))},
+ cheer=()=>{const L=Object.keys(WHO).filter(w=>['lipa','zhalka','viskunya','mandrivka','propoliska'].includes(w)&&(w==='lipa'||unlockedWho(w))),w=L[rnd(L.length)];return Math.random()<.4?pz(w+'_joy'):pose(w)};
 const WHO={
 lipa:{n:'Ліпа',face:'lipa',img:'a/lipa.webp'},
 zhalka:{n:'Жалка',face:'zhalka',img:'a/sq_zhalka.webp'},
@@ -702,13 +708,13 @@ mandrivka:{n:'Мандрівка',face:'mandrivka',img:'a/sq_mandrivka.webp'},
 propoliska:{n:'Бабуся Прополіска',face:'propoliska',img:'a/sq_propoliska.webp'},
 queen:{n:'Королева',face:'queen',img:'a/queen_awake.webp'},
 hornet:{n:'Шершень',face:'hornet',img:'a/hornet.webp',hurt:'a/hornet_hurt.webp',atkImg:'a/hornet_attack.webp',foe:1},
-tick:{n:'Кліщ',face:'tick',img:'a/foe_tick.webp',foe:1},
+tick:{n:'Кліщ',face:'tick',img:'a/foe_tick.webp',hurt:'a/foe_tick_hurt.webp',atkImg:'a/foe_tick_attack.webp',foe:1},
 moth:{n:'Міль',face:'moth',img:'a/foe_moth.webp',hurt:'a/foe_moth_hurt.webp',atkImg:'a/foe_moth_attack.webp',foe:1},
-wasp:{n:'Оса-льотчиця',face:'wasp',img:'a/foe_wasp.webp',hurt:'a/foe_wasp_hurt.webp',foe:1},
-bear:{n:'Ведмідь-ласун',face:'bear',img:'a/foe_bear.webp',foe:1},
-gudz:{n:'Гудзь',face:'hudz',img:'a/boss_gudz_attack.webp',hurt:'a/boss_gudz_hurt.webp',foe:1},
+wasp:{n:'Оса-льотчиця',face:'wasp',img:'a/foe_wasp.webp',hurt:'a/foe_wasp_hurt.webp',atkImg:'a/foe_wasp_attack.webp',foe:1},
+bear:{n:'Ведмідь-ласун',face:'bear',img:'a/foe_bear.webp',hurt:'a/foe_bear_hurt.webp',atkImg:'a/foe_bear_attack.webp',foe:1},
+gudz:{n:'Гудзь',face:'hudz',img:'a/boss_gudz_attack.webp',hurt:'a/boss_gudz_hurt.webp',def:'a/boss_gudz_defeated.webp',foe:1},
 zhuzh:{n:'Жужман',face:'zhuzhman',img:'a/boss_zhuzh_attack.webp',hurt:'a/boss_zhuzh_hurt.webp',def:'a/boss_zhuzh_defeated.webp',foe:1},
-king:{n:'Королівський Шершень',face:'king',img:'a/boss_king_attack.webp',hurt:'a/boss_king_hurt.webp',foe:1},
+king:{n:'Королівський Шершень',face:'king',img:'a/boss_king_attack.webp',hurt:'a/boss_king_hurt.webp',def:'a/boss_king_defeated.webp',foe:1},
 spider:{n:'Павук Тенетник',face:'spider',img:'a/foe_spider.webp',hurt:'a/foe_spider_hurt.webp',atkImg:'a/foe_spider_attack.webp',foe:1,atk:'web'},
 beetle:{n:'Жук-короїд Гриць',face:'beetle',img:'a/foe_beetle.webp',hurt:'a/foe_beetle_hurt.webp',atkImg:'a/foe_beetle_attack.webp',foe:1,atk:'seal'},
 mouse:{n:'Мишка Шуршанка',face:'mouse',img:'a/foe_mouse.webp',hurt:'a/foe_mouse_hurt.webp',atkImg:'a/foe_mouse_attack.webp',foe:1,atk:'charge'},
@@ -1063,41 +1069,45 @@ let fxRaf=0,fxP=[],fxKind=null;
 const FXC={snow:{n:70,col:['#ffffff','#eef6ff'],r:[1.4,3.4],vy:[18,42],vx:[-8,8]},leaves:{n:24,col:['#d9822b','#c0532a','#e3b23c','#a8471f'],r:[4,7],vy:[22,46],vx:[-22,6],leaf:1},petals:{n:28,col:['#ffd1dc','#fff0f5','#ffc0cb','#fff6c8'],r:[3,5],vy:[16,32],vx:[-14,14],leaf:1},fire:{n:30,col:['#ffe68a','#fff3b0'],r:[1.4,2.8],vy:[-8,8],vx:[-8,8],glow:1}};
 let MP=[];
 function lifeBees(){const L=chap(mapCh).life;beeLayer('beesMap',L==='swarm'?10:4)}
-function fxStart(){const C=chap(mapCh),k=C.fx,life=C.life,cv=$('mfx');cv.width=innerWidth;cv.height=innerHeight;fxKind=mapCh;fxP=[];cancelAnimationFrame(fxRaf);const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);
+function fxStart(){const C=chap(mapCh),k=C.fx,life=C.life,cv=$('mfx'),W=innerWidth,H=innerHeight,dp=Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;fxKind=mapCh;fxP=[];cancelAnimationFrame(fxRaf);const c=cv.getContext('2d');c.scale(dp,dp);
  const R=(a)=>a[0]+Math.random()*(a[1]-a[0]),F=k?FXC[k]:null;
- if(F)for(let i=0;i<F.n;i++)fxP.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:R(F.r),vy:R(F.vy),vx:R(F.vx),c:F.col[i%F.col.length],a:Math.random()*6.3,ph:Math.random()*6.3});
- const ants=life==='ants'?[...Array(16)].map((_,i)=>({f:i/14,d:i%3?1:-1,o:(Math.random()-.5)*0.5,sp:0.018+Math.random()*0.01,ph:Math.random()*6,load:i%3===0})):[];
- const bf=life==='butter'?[...Array(7)].map((_,i)=>({x:Math.random(),y:0.25+Math.random()*0.5,a:Math.random()*6.3,ph:Math.random()*6,c:['#f3a0b8','#ffd25a','#9fd3ec','#c9a0e8','#fff3c4'][i%5],s:0.7+Math.random()*0.5})):[];
- const gl=life==='glow'?[...Array(34)].map(()=>({x:Math.random()*cv.width,y:cv.height*(0.3+Math.random()*0.65),vx:R([-10,10]),vy:R([-8,6]),ph:Math.random()*6.3,r:R([1.6,3])})):[];
- if(!F&&!ants.length&&!bf.length&&!gl.length)return;
- let last=performance.now();const step=t=>{if($('map').hidden||fxKind!==mapCh)return;fxRaf=requestAnimationFrame(step);const dt=Math.min(.05,(t-last)/1000);last=t;c.clearRect(0,0,cv.width,cv.height);
+ if(F)for(let i=0;i<F.n;i++)fxP.push({x:Math.random()*W,y:Math.random()*H,r:R(F.r),vy:R(F.vy),vx:R(F.vx),c:F.col[i%F.col.length],a:Math.random()*6.3,ph:Math.random()*6.3});
+ const zoo=zooOf(C),herd=life==='ants'||zoo==='ant',fly=life==='butter'?5:zoo==='butterfly'?3:0,rr=(a,b)=>a+Math.random()*(b-a);
+ /* ходять стежкою: мурахи або їжачок */
+ const walk=herd?[...Array(9)].map((_,i)=>({k:'ant',f:i/9,d:i%3?1:-1,o:(i%2?1:-1)*rr(.85,1.15),sp:rr(.012,.02),ph:rr(0,6),h:40,fps:9,dir:1})):zoo==='hedgehog'?[{k:'hedgehog',f:rr(.1,.6),d:1,o:1.5,sp:.01,ph:0,h:54,fps:4,dir:1}]:[];
+ const bf=[...Array(fly)].map(()=>({x:rr(.1,.9),y:rr(.25,.75),a:rr(0,6.3),ph:rr(0,6),s:rr(.75,1.15)}));
+ const birds=zoo==='bird'?[{wait:rr(1,4)}]:[];
+ const free=()=>{let b=null,bd=-1;for(let i=0;i<14;i++){const x=rr(.22,.94)*W,y=rr(.32,.76)*H,d=Math.min(...MP.map(p=>Math.hypot(p.x-x,p.y-y)));if(d>bd){bd=d;b=[x,y]}if(d>70&&i>3)break}return b},
+  lb=zoo==='ladybug'?[0,1].map(i=>{const[x,y]=free();return{x,y,tx:x,ty:y,wait:rr(1,4)+i*2,dir:1}}):[];
+ const gl=life==='glow'?[...Array(34)].map(()=>({x:Math.random()*W,y:H*(0.3+Math.random()*0.65),vx:R([-10,10]),vy:R([-8,6]),ph:Math.random()*6.3,r:R([1.6,3])})):[];
+ let last=performance.now();const step=t=>{if($('map').hidden||fxKind!==mapCh)return;fxRaf=requestAnimationFrame(step);const dt=Math.min(.05,(t-last)/1000);last=t;c.clearRect(0,0,W,H);
   if(F)for(const p of fxP){p.ph+=dt;p.x+=(p.vx+Math.sin(p.ph*1.3)*(F.leaf?18:6))*dt;p.y+=p.vy*dt;p.a+=dt*1.5;
-   if(p.y>cv.height+10)p.y=-10;if(p.y<-10)p.y=cv.height+10;if(p.x>cv.width+10)p.x=-10;if(p.x<-10)p.x=cv.width+10;
+   if(p.y>H+10)p.y=-10;if(p.y<-10)p.y=H+10;if(p.x>W+10)p.x=-10;if(p.x<-10)p.x=W+10;
    c.save();c.translate(p.x,p.y);c.fillStyle=p.c;
    if(F.glow){c.globalAlpha=.5+.5*Math.sin(p.ph*3);c.shadowColor='#ffd25a';c.shadowBlur=10;c.beginPath();c.arc(0,0,p.r,0,6.3);c.fill()}
    else if(F.leaf){c.rotate(p.a);c.globalAlpha=.9;c.beginPath();c.ellipse(0,0,p.r,p.r*0.55,0,0,6.3);c.fill()}
    else{c.globalAlpha=.9;c.beginPath();c.arc(0,0,p.r,0,6.3);c.fill()}
    c.restore()}
-  if(ants.length&&MP.length>20){const P=MP.filter(p=>p.f>=0&&p.f<=1),n=P.length;if(n>4){const B=BGS[C.bgi],{hz,vb,k:kk}=persp(B);
-   for(const a of ants){a.f=(a.f+a.sp*a.d*dt+1)%1;a.ph+=dt*14;const i=Math.min(n-2,Math.floor(a.f*(n-1))),p=P[i],q=P[i+1];
-    const sc=Math.max(kk*0.8,Math.min(1,(p.v-hz)/(vb-hz))),ang=Math.atan2(q.y-p.y,q.x-p.x)+(a.d<0?Math.PI:0),nx=-(q.y-p.y),ny=q.x-p.x,nl=Math.hypot(nx,ny)||1,off=a.o*40*sc;
-    drawAnt(c,p.x+nx/nl*off,p.y+ny/nl*off,ang,15*sc*(innerWidth/400),a.ph,a.load)}}}
+  if(walk.length&&MP.length>20){const P=MP.filter(p=>p.f>=0&&p.f<=1),n=P.length;if(n>4){const B=BGS[C.bgi],{hz,vb,k:kk}=persp(B);
+   for(const a of walk){a.f=(a.f+a.sp*a.d*dt+1)%1;a.ph+=dt*a.fps;const i=Math.min(n-2,Math.floor(a.f*(n-1))),p=P[i],q=P[i+1],u=a.f*(n-1)-i,dx=(q.x-p.x)*a.d;
+    if(Math.abs(q.x-p.x)>Math.abs(q.y-p.y)*.25)a.dir=dx>0?1:-1;const sc=Math.max(kk*.8,Math.min(1,(p.v-hz)/(vb-hz)));
+    spr(c,a.k,Math.floor(a.ph)%ZOO[a.k],p.x+(q.x-p.x)*u+a.o*60*sc,p.y+(q.y-p.y)*u,a.h*sc*(W/400),a.dir)}}}
   for(const b of bf){b.ph+=dt;b.a+=Math.sin(b.ph*0.7)*1.2*dt;b.x+=Math.cos(b.a)*0.05*dt;b.y+=Math.sin(b.a)*0.035*dt;
    if(b.x<0.05||b.x>0.95)b.a=Math.PI-b.a;if(b.y<0.22||b.y>0.8)b.a=-b.a;b.x=Math.max(0.04,Math.min(0.96,b.x));b.y=Math.max(0.21,Math.min(0.81,b.y));
-   drawFly(c,b.x*cv.width,b.y*cv.height+Math.sin(b.ph*3)*6,20*b.s,b.ph,b.c,Math.cos(b.a)>0?1:-1)}
-  for(const p of gl){p.ph+=dt;p.x+=(p.vx+Math.sin(p.ph)*8)*dt;p.y+=(p.vy+Math.cos(p.ph*0.8)*6)*dt;if(p.x<0)p.x=cv.width;if(p.x>cv.width)p.x=0;if(p.y<cv.height*0.25)p.y=cv.height*0.95;if(p.y>cv.height)p.y=cv.height*0.3;
+   spr(c,'butterfly',[0,1,2,1][Math.floor(b.ph*11)%4],b.x*W,b.y*H+Math.sin(b.ph*3)*6,46*b.s,Math.cos(b.a)>0?1:-1)}
+  for(const b of birds){if(b.wait>0){b.wait-=dt;if(b.wait<=0){b.dir=Math.random()<.5?1:-1;b.x=b.dir>0?-50:W+50;b.y=rr(.24,.5)*H;b.ph=0}continue}
+   b.ph+=dt;b.x+=b.dir*W*.2*dt;spr(c,'bird',Math.floor(b.ph*7)%2,b.x,b.y+Math.sin(b.ph*2.2)*18,54,b.dir);if(b.x<-60||b.x>W+60)b.wait=rr(6,13)}
+  for(const b of lb){if(b.wait>0){b.wait-=dt;if(b.wait<=0){[b.tx,b.ty]=free();b.dir=b.tx>b.x?1:-1}}else{const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.hypot(dx,dy),st=60*dt;if(d<=st){b.x=b.tx;b.y=b.ty;b.wait=rr(3,7)}else{b.x+=dx/d*st;b.y+=dy/d*st}}
+   spr(c,'ladybug',b.wait>0?0:1,b.x,b.y+(b.wait>0?0:Math.sin(t/140)*4),b.wait>0?36:44,b.dir)}
+  for(const p of gl){p.ph+=dt;p.x+=(p.vx+Math.sin(p.ph)*8)*dt;p.y+=(p.vy+Math.cos(p.ph*0.8)*6)*dt;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<H*0.25)p.y=H*0.95;if(p.y>H)p.y=H*0.3;
    c.save();c.globalAlpha=Math.max(0,Math.sin(p.ph*2.2))*0.95;c.fillStyle='#fff3a0';c.shadowColor='#ffe066';c.shadowBlur=14;c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill();c.restore()}
  };fxRaf=requestAnimationFrame(step)}
-function drawAnt(c,x,y,a,s,ph,load){c.save();c.translate(x,y);c.rotate(a);c.strokeStyle='#2a170b';c.lineWidth=Math.max(1,s*0.12);c.lineCap='round';
- for(let i=-1;i<=1;i++){const w=Math.sin(ph+i*2)*s*0.25;c.beginPath();c.moveTo(i*s*0.3,0);c.lineTo(i*s*0.3+w,-s*0.7);c.moveTo(i*s*0.3,0);c.lineTo(i*s*0.3-w,s*0.7);c.stroke()}
- c.beginPath();c.moveTo(s*0.95,0);c.lineTo(s*1.4,-s*0.4+Math.sin(ph)*s*0.1);c.moveTo(s*0.95,0);c.lineTo(s*1.4,s*0.4);c.stroke();
- c.fillStyle='#3b2414';for(const[ox,rx,ry]of[[-s*0.75,s*0.5,s*0.38],[0,s*0.32,s*0.24],[s*0.75,s*0.34,s*0.3]]){c.beginPath();c.ellipse(ox,0,rx,ry,0,0,6.3);c.fill()}
- c.fillStyle='#ffffff55';c.beginPath();c.ellipse(-s*0.85,-s*0.12,s*0.18,s*0.1,0,0,6.3);c.fill();
- if(load){c.fillStyle='#f4b223';c.shadowColor='#c97a10';c.shadowBlur=2;c.beginPath();c.arc(s*1.3,0,s*0.42,0,6.3);c.fill()}
- c.restore()}
-function drawFly(c,x,y,s,ph,col,dir){const f=0.35+0.65*Math.abs(Math.sin(ph*9));c.save();c.translate(x,y);c.scale(dir,1);c.fillStyle=col;c.strokeStyle='#5a3a1e';c.lineWidth=1.2;
- c.setLineDash([2,2]);for(const sy of[-1,1]){c.save();c.scale(f,1);c.beginPath();c.ellipse(-s*0.45,sy*s*0.35,s*0.55,s*0.42,sy*0.5,0,6.3);c.fill();c.stroke();c.beginPath();c.ellipse(s*0.35,sy*s*0.3,s*0.4,s*0.3,-sy*0.4,0,6.3);c.fill();c.stroke();c.restore()}
- c.setLineDash([]);c.fillStyle='#3b2414';c.beginPath();c.ellipse(0,0,s*0.12,s*0.55,0,0,6.3);c.fill();c.beginPath();c.moveTo(0,-s*0.5);c.lineTo(s*0.25,-s*0.85);c.moveTo(0,-s*0.5);c.lineTo(-s*0.25,-s*0.85);c.stroke();c.restore()}
+/* тваринки: смужки кадрів a/z/*.webp; яка живе на мапі — залежить від місцевості */
+const ZOO={ant:4,bird:2,butterfly:3,hedgehog:2,ladybug:2},ZIM={};
+const zim=k=>{if(!ZIM[k]){ZIM[k]=new Image();ZIM[k].src=`a/z/${k}.webp`}return ZIM[k]};
+const zooOf=C=>C.th?.ants?'ant':({snow:'bird',leaves:'hedgehog',petals:'butterfly',fire:'hedgehog'})[C.fx]||['ladybug','butterfly','hedgehog','bird'][C.bgi%4];
+/* h — висота, dir — куди дивиться (1 праворуч), точка (x,y) — лапки */
+function spr(c,k,fr,x,y,h,dir){const im=zim(k);if(!im.complete||!im.naturalWidth)return;const w=im.naturalWidth/ZOO[k],H=im.naturalHeight,W=h*w/H;c.save();c.translate(x,y);c.scale(dir,1);c.drawImage(im,fr*w,0,w,H,-W/2,-h,W,h);c.restore()}
 addEventListener('resize',()=>{if(!$('map').hidden){drawMap();fxStart()}});
 let drag=null,wheelAcc=0;
 $('map').addEventListener('pointerdown',e=>{if(e.target.closest('.mtop,.mbar,.chsw'))return;drag={y:e.clientY,y0:e.clientY,node:e.target.closest('.node')}});
@@ -1337,7 +1347,7 @@ const HELP=[
 {h:'Лід і каміння',p:'Узимку вороги не запечатують соти, а заморожують. Лід тріскає з двох разів, камінь — з трьох. Збирай фішки поруч.',pic:'<img src="a/ov/ice_whole.webp" alt=""><img src="a/ov/rock_whole.webp" alt="">'},
 {h:'Кокони й лоза',p:'У коконах сплять полонені бджілки: збери ряд поруч — і вони вилетять. Лоза, як і кліщі, розростається щоходу.',pic:'<img src="a/ov/cocoon_trapped.webp" alt=""><img src="a/ov/vine_grown.webp" alt="">'},
 {h:'Рівні на час',p:'Замість ходів — секунди. Годинник рушає після першого ходу й стоїть, поки фішки падають. Кожне комбо додає час.',pic:'<img src="a/timer_half.webp" alt="">'},
-{h:'Мурашина стежка',p:'Збери фішки на кожній темній соті стежки, у будь-якому порядку. Мурахи підуть до прапорця. Рудий Бублик може розкидати шматок, до якого вони ще не дійшли.',pic:'<img src="a/ant.webp" alt=""><img src="a/ant_khvat_joy.webp" alt="">'},
+{h:'Мурашина стежка',p:'Збери фішки на кожній темній соті стежки, у будь-якому порядку. Мурахи підуть до прапорця. Рудий Бублик може розкидати шматок, до якого вони ще не дійшли.',pic:'<img src="a/z/ant_carry.webp" alt=""><img src="a/ant_khvat_joy.webp" alt="">'},
 {h:'Таємні рівні',p:'У кожному розділі біля останньої соти росте кущ. Збери 30 зірок у розділі — і за ним відкриється таємний рівень із нагородою.',pic:'<img src="a/node_secret_hidden.webp" alt=""><img src="a/node_secret_open.webp" alt="">'},
 {h:'Віск і шкідники',p:'Вороги запечатують соти воском. Запечатані соти не рухаються. Збирай фішки поруч — віск тріскає.',pic:'<img src="a/sealed.webp" alt=""><img src="a/hornet.webp" alt="" style="transform:scaleX(-1)">'}];
 async function help(){
@@ -1346,8 +1356,8 @@ const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scro
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
 async function settings(){
-let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія 0.18</small>
-<div class="stiles">${tile('skin','honey',`<img src="a/base${save.skin||0}.webp" alt="">`,'Соти')}${tile('splash','blue','<span class="thumb" style="background-image:url(a/spl_dew.webp)"></span>','Заставка')}${tile('dlg','red','<span class="face" style="background-image:url(a/faces/lipa.webp)"></span>','Діалоги')}${tile('mus','teal',`<span class="nt">${NOTE}</span>`,'Музика і звуки')}${tile('help','green','<img src="a/pollen.webp" alt="">','Як грати')}${tile('boost','violet','<img src="a/b_sting.webp" alt="">','Бусти')}</div>
+let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія 0.19</small>
+<div class="stiles">${tile('skin','honey',`<img src="a/base${save.skin||0}.webp" alt="">`,'Соти')}${tile('splash','blue','<span class="thumb" style="background-image:url(a/spl_dew.webp)"></span>','Заставка й пора')}${tile('dlg','red','<span class="face" style="background-image:url(a/faces/lipa.webp)"></span>','Діалоги')}${tile('mus','teal',`<span class="nt">${NOTE}</span>`,'Музика і звуки')}${tile('help','green','<img src="a/pollen.webp" alt="">','Як грати')}${tile('boost','violet','<img src="a/b_sting.webp" alt="">','Бусти')}</div>
 ${togg('kid','Дитячий режим, без покупок',!!save.kid)}`,[...(save.dev?[['Розробник','soft','dev']]:[]),['Закрити','','x'],['Вийти в меню','lnk','menu'],['Скинути поступ','lnk','reset']]);
 $('ver').onclick=()=>{if(++tap<7)return;tap=0;save.dev=!save.dev;persist();devTag();floatAt(save.dev?'Режим розробника увімкнено':'Режим розробника вимкнено',innerWidth/2,innerHeight*0.3);[...$('mBox').querySelectorAll('.btn')].find(b=>b.textContent==='Закрити').click();setTimeout(settings,80)};
 const v=await pr;
@@ -1470,7 +1480,7 @@ if(d.g==='ants'&&!save.seen.anI){save.seen.anI=1;persist();await talk([['khvat',
 if(TALK[n]&&!save.seen[n]){await talk(TALK[n].pre);save.seen[n]=1;persist()}
 {const lk=live().lose;if(lk.n===n&&lk.k>=5&&!d.easy)ease(d)}
 const u=BOOST.find(b=>b.unlock===n&&n>1);
-if(u&&!save.seen['u'+n]){await modal(`<div class="unl"><img src="${WHO[u.who].img}" alt=""><img src="a/b_${u.id}.webp" alt=""></div><h2>Нове вміння: ${u.name}</h2><p>${u.d}<br>Заряджається від: ${TNAME[u.from]} × ${u.need}.</p>`,[['Чудово!','',1]]);save.seen['u'+n]=1;persist()}
+if(u&&!save.seen['u'+n]){await modal(`<div class="unl"><img src="${pz(u.who+'_joy')}" alt=""><img src="a/b_${u.id}.webp" alt=""></div><h2>Нове вміння: ${u.name}</h2><p>${u.d}<br>Заряджається від: ${TNAME[u.from]} × ${u.need}.</p>`,[['Чудово!','',1]]);save.seen['u'+n]=1;persist()}
 if(!save.help)await help();
 const pick=await preLevel(d);if(!pick)return;start(d,pick);if(d.easy)setTimeout(()=>toast(`Віскуня трохи полегшила рівень: +${lim(d.tm?15:4,d)}.`,'viskunya'),600)}
 const SB=[{id:'bomb',n:'Медова бомба',img:'a/sp_bomb.webp'},{id:'line',n:'Медовий струмінь',img:'a/sp_line.webp'},{id:'moves',n:'+3 ходи',img:'a/s/token_moves.webp'}];
@@ -1700,10 +1710,10 @@ function drawTrail(){const b=$('board');b.querySelectorAll('.trail,.antw').forEa
  b.insertAdjacentHTML('beforeend',`<svg class="trail" width="${b.clientWidth}" height="${b.clientHeight}"><polyline class="ln" points="${ln}" stroke="#5b3513" stroke-width="${S*.36}" opacity=".7"/><polyline class="ln" points="${ln}" stroke="#ffd97a" stroke-width="${S*.1}" stroke-dasharray="${S*.16} ${S*.2}"/>${st.path.map(q=>`<polygon id="t${key(q).replace(',','_')}" class="${st.lit.has(key(q))?'lit':''}" points="${hex(q,.84)}"/>`).join('')}</svg>`);
  const sv=b.lastElementChild,fp=b.querySelector('.pc');if(fp)b.insertBefore(sv,fp);
  b.insertAdjacentHTML('beforeend',`<svg class="trail" style="z-index:3" width="${b.clientWidth}" height="${b.clientHeight}"><path d="M${fx_} ${fy+S*.75}V${fy}" stroke="#6b3f17" stroke-width="${S*.09}" stroke-linecap="round"/><path d="M${fx_} ${fy}h${S*.66}l${-S*.16} ${S*.23}l${S*.16} ${S*.23}h${-S*.66}z" fill="#c8372d" stroke="#fff0c9" stroke-width="1.5" stroke-dasharray="3 2" stroke-linejoin="round"/></svg>`);
- st.ants=[0,1,2].map(i=>{const a=document.createElement('div');a.className='antw';a.style.width=S*(i?.62:.74)+'px';a.innerHTML='<img src="a/ant.webp" alt="">';b.appendChild(a);return a});putAnts(st.front,true)}
+ st.ants=[0,1,2].map(i=>{const a=document.createElement('div');a.className='antw';a.style.width=S*(i?1:1.12)+'px';a.innerHTML=i?'<i class="az"></i>':'<img src="a/z/ant_carry.webp" alt="">';b.appendChild(a);return a});putAnts(st.front,true)}
 /* колона: перша мураха на сходинці i, решта позаду */
-function putAnts(i,now){st.ants.forEach((a,k)=>{const j=i-k,P=st.path,q=P[Math.max(0,Math.min(P.length-1,j))],nx=P[Math.min(P.length-1,Math.max(1,j))],pv=P[Math.min(P.length-2,Math.max(0,j-1))],w=S*(k?.62:.74),off=j<0?-j*S*.5:0,fl=cx(...nx)>cx(...pv)?-1:1;
- if(now)a.style.transition='none';a.style.transform=`translate(${cx(...q)-w/2+off*(fl)}px,${cy(...q)+S*.62-w*.86}px) scaleX(${fl})`;if(now){void a.offsetWidth;a.style.transition=''}})}
+function putAnts(i,now){st.ants.forEach((a,k)=>{const j=i-k,P=st.path,q=P[Math.max(0,Math.min(P.length-1,j))],nx=P[Math.min(P.length-1,Math.max(1,j))],pv=P[Math.min(P.length-2,Math.max(0,j-1))],w=S*(k?1:1.12),off=j<0?-j*S*.5:0,fl=cx(...nx)>cx(...pv)?1:-1;
+ if(now)a.style.transition='none';a.style.transform=`translate(${cx(...q)-w/2-off*fl}px,${cy(...q)+S*.62-w*1.2}px) scaleX(${fl})`;if(now){void a.offsetWidth;a.style.transition=''}})}
 async function march(){if(st.mar)return;const s=st;s.mar=1;while(st===s&&s.front<litK()-1){s.front++;s.ants.forEach(a=>a.classList.add('walk'));putAnts(s.front);SND.step(s.front);await sleep(s.rush?125:250)}if(st===s){s.ants.forEach(a=>a.classList.remove('walk'));s.mar=0}}
 function lay(q){const k=key(q);if(!st.path||st.lit.has(k)||!st.path.some(x=>key(x)===k))return;st.lit.add(k);$('t'+k.replace(',','_'))?.classList.add('lit');march()}
 /* Рудий Бублик розкидає ще не пройдені ділянки стежки */
@@ -1767,7 +1777,7 @@ const g=$('goal'),W=WHO[st.foe];
 if(st.g==='hornet'||st.g==='boss')g.innerHTML=`<div class="gl"><div class="t"><span>${st.n} · ${st.g==='boss'?'Бос ':''}${W.n}</span><span id="hpTxt"></span></div><div class="hp"><i id="hpBar"></i></div></div><img class="foe" id="foe" src="${W.img}" alt="${W.n}">`;
 else if(st.g==='collect')g.innerHTML=`<div class="gl"><div class="t"><span>Рівень ${st.n} · збери</span></div><div class="need" id="needBox"></div></div>`;
 else if(st.g==='ticks'||st.g==='rescue')g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · ${st.g==='rescue'?'визволи бджілок':st.tkSkin==='vine'?'прибери лозу':'прожени кліщів'}</span></div><div class="need"><span><img src="${TKI[st.tkSkin]}" alt=""><b id="tkTxt"></b></span></div></div>`;
-else if(st.g==='ants')g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · стежка</span></div><div class="need"><span><img src="a/ant.webp" alt=""><b id="anTxt"></b></span></div></div><img class="foe" id="foe" src="${WHO[st.atk?'bublyk':'khvat'].img}" alt="">`;
+else if(st.g==='ants')g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · стежка</span></div><div class="need"><span><img src="a/z/ant_carry.webp" alt=""><b id="anTxt"></b></span></div></div><img class="foe" id="foe" src="${WHO[st.atk?'bublyk':'khvat'].img}" alt="">`;
 else if(st.g==='larva')g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · ${DROPN[dropK()][2]}</span></div><div class="need"><span><img src="${DROPN[dropK()][3]}" alt=""><b id="lvTxt"></b></span></div></div>`;
 else if(st.g==='threads')g.innerHTML=`<div class="gl"><div class="t"><span>${st.hive!=null?'Майстерня':lvlName()} · порви нитки</span></div><div class="need"><span><img src="a/lock4.webp" alt=""><b id="thTxt"></b></span></div></div>`;
 else g.innerHTML=`<div class="gl"><div class="t"><span>${lvlName()} · ${st.sealSkin==='ice'?'розтопи лід':st.sealSkin==='rock'?'розбий каміння':'розпечатай'}</span></div><div class="need"><span><img src="${sealIcon(st.sealSkin)}" alt=""><b id="sealTxt"></b></span></div></div>`}
@@ -1797,24 +1807,24 @@ await sleep(350);SND[win?'win':'lose']();
 if(st.live){await liveFinish(win);return}
 if(st.hive!=null){const i=st.hive;
  if(win){const bonus=st.reward+mvB()*2;save.honey+=bonus;HV().done[i]=1;let gift='';if(!HV().bonus&&hiveLv(HI).every((_,k)=>HV().done[k])){HV().bonus=1;save.hive.mats.Lantern=(save.hive.mats.Lantern||0)+1;save.hive.mats.Rushnyk=(save.hive.mats.Rushnyk||0)+1;gift='<br><b>Усі замовлення виконано!</b> Подарунок: ліхтар і рушник.'}persist();
-  const v=await modal(`<img class="hero" src="a/lipa_full.webp" alt=""><h2>Нитки порвано!</h2><p>+${bonus} меду для відбудови вулика${gift}</p>`,[['До майстерні','',1],['До вулика','alt',0]]);show(v?'work':'hive')}
- else{const v=await modal(`${faceHero('lipa',7)}<h2>${noMv()}</h2><p>Лишилося ниток: ${thLeft()}</p>`,[['Спробувати ще','',1],['До майстерні','alt',0]]);if(v)openHiveLevel(i);else show('work')}
+  const v=await modal(`<img class="hero" src="${pz('viskunya_joy')}" alt=""><h2>Нитки порвано!</h2><p>+${bonus} меду для відбудови вулика${gift}</p>`,[['До майстерні','',1],['До вулика','alt',0]]);show(v?'work':'hive')}
+ else{const v=await modal(`<img class="hero" src="${pz('lipa_sad')}" alt=""><h2>${noMv()}</h2><p>Лишилося ниток: ${thLeft()}</p>`,[['Спробувати ще','',1],['До майстерні','alt',0]]);if(v)openHiveLevel(i);else show('work')}
  return}
 if(st.secret){const ch=st.ch;
  if(win){beeSwarm();const res=st.devWin?[true,true,true]:st.rules.map(r=>starState(r,true)),stars=res.filter(Boolean).length;save.secret=save.secret||{};const first=!save.secret[ch];save.secret[ch]=Math.max(save.secret[ch]||0,stars);save.honey+=20+mvB()*2;persist();
   if(first)await openChest('Таємницю розгадано!',chap(ch).name+' · таємний рівень',{honey:200+ch*10,bomb:1,line:1,moves:1});
   else await modal(`<img class="hero" src="a/node_secret_open.webp" alt=""><h2>Таємний рівень пройдено!</h2><div class="stars">${[1,2,3].map(i=>`<img src="a/ui_star.webp" alt="" class="${i<=stars?'':'off'}">`).join('')}</div>`,[['На мапу','',1]]);
   show('map')}
- else{const v=await modal(`${faceHero('lipa',7)}<h2>Таємниця вислизнула</h2><p>Спробуй ще раз — таємний рівень нікуди не дінеться.</p>`,[['Ще раз','',1],['На мапу','alt',0]]);if(v)openLevel(st.n);else show('map')}
+ else{const v=await modal(`<img class="hero" src="${pz('lipa_think')}" alt=""><h2>Таємниця вислизнула</h2><p>Спробуй ще раз — таємний рівень нікуди не дінеться.</p>`,[['Ще раз','',1],['На мапу','alt',0]]);if(v)openLevel(st.n);else show('map')}
  return}
 if(win){beeSwarm();const res=st.devWin?[true,true,true]:st.rules.map(r=>starState(r,true)),stars=res.filter(Boolean).length,bonus=5+mvB()*2+(stars-1)*10;save.honey+=bonus;save.stars[st.n]=Math.max(save.stars[st.n]||0,stars);if(st.n===save.level&&save.level<TOTAL+1)save.level++;live().lose={n:0,k:0};liveOn('win',{stars,noboost:!st.boostUsed,sp:st.spMade});persist();
  if(TALK[st.n]?.post&&!save.seen['p'+st.n]){await talk(TALK[st.n].post);save.seen['p'+st.n]=1;persist()}
  if(st.g==='boss'&&!save.seen['chr'+st.ch])await chapterReward(st.ch);
- const next=BOOST.find(b=>b.unlock===st.n+1),hero=st.n===TOTAL||st.n===36?'<img class="hero" src="a/queen_awake.webp" alt="Королева">':st.g==='boss'?`<img class="hero" src="${WHO[st.foe].def||WHO[st.foe].hurt}" alt="">`:`<img class="hero" src="a/${st.g==='ants'?'ant_khvat_joy':'lipa_full'}.webp" alt="">`;
+ const next=BOOST.find(b=>b.unlock===st.n+1),hero=st.n===TOTAL||st.n===36?`<img class="hero" src="${pz(st.n===36?'queen_welcome':'queen_bread')}" alt="Королева">`:st.g==='boss'?`<img class="hero" src="${WHO[st.foe].def||WHO[st.foe].hurt}" alt="">`:`<img class="hero" src="${st.g==='ants'?'a/ant_khvat_joy.webp':cheer()}" alt="">`;
  const v=await modal(`${hero}<h2>${st.n===36?'Королева прокинулась!':st.n===TOTAL?'Пасіка вільна!':st.g==='boss'?WHO[st.foe].n+' переможений!':st.g==='ants'?'Мурахи пройшли!':'Рівень пройдено!'}</h2><div class="stars">${[1,2,3].map(i=>`<img src="a/ui_star.webp" alt="" class="${i<=stars?'':'off'}">`).join('')}</div>${starList(st,res)}<p>+${bonus} меду · ${lim(st.moves,st)} ${pl(st.moves,st.tm?'лишилась':'лишився',st.tm?'лишились':'лишилося','лишилося')}${stars<3?'<br>Можна переграти й зібрати всі зірки!':''}${next?`<br>Далі на тебе чекає ${WHO[next.who].n} з новим бустом!`:''}</p>`,st.n<TOTAL?[['Далі','',1],...(stars<3?[['Переграти','soft','again']]:[]),['Мапа','alt',0]]:[...(stars<3?[['Переграти','soft','again']]:[]),['На мапу','',0]]);
  if(v==='again')openLevel(st.n);else if(v)openLevel(st.n+1);else{show('map');setTimeout(()=>maybeOffer('map'),500)}}
 else{const can=save.honey>=25,W=WHO[st.foe];{const lk=live().lose;if(lk.n===st.n)lk.k++;else{lk.n=st.n;lk.k=1}persist()}
- const v=await modal(`${faceHero(st.g==='hornet'||st.g==='boss'?W.face:'lipa',st.g==='hornet'||st.g==='boss'?4:7)}<h2>${noMv()}</h2><p>${st.g==='hornet'||st.g==='boss'?`${W.n}: лишилося ${st.hp} здоров'я.`:'Ще трохи — і було б!'}${can?` Можна купити ${st.tm?'20 секунд':'5 ходів'} за 25 меду.`:''}${live().lose.k>=3?`<br><b>Віскуня:</b> «${live().lose.k>=4?`Наступна спроба буде трохи легшою — додам ${st.tm?'15 секунд':'4 ходи'}.`:'Ще дві спроби — і я трохи полегшу цей рівень.'}»`:''}</p>`,[...(can?[[(st.tm?'+20 секунд':'+5 ходів')+' · 25 меду','soft','more']]:[]),...(paidOk()&&live().lose.k>=3?[[`Рятунок: ${st.tm?'+20 секунд':'+5 ходів'} · ≈ $0.99`,'soft','paid']]:[]),['Спробувати ще','','again'],['Мапа','alt','map']]);
+ const v=await modal(`${st.g==='hornet'||st.g==='boss'?faceHero(W.face,4):`<img class="hero" src="${pz('lipa_sad')}" alt="">`}<h2>${noMv()}</h2><p>${st.g==='hornet'||st.g==='boss'?`${W.n}: лишилося ${st.hp} здоров'я.`:'Ще трохи — і було б!'}${can?` Можна купити ${st.tm?'20 секунд':'5 ходів'} за 25 меду.`:''}${live().lose.k>=3?`<br><b>Віскуня:</b> «${live().lose.k>=4?`Наступна спроба буде трохи легшою — додам ${st.tm?'15 секунд':'4 ходи'}.`:'Ще дві спроби — і я трохи полегшу цей рівень.'}»`:''}</p>`,[...(can?[[(st.tm?'+20 секунд':'+5 ходів')+' · 25 меду','soft','more']]:[]),...(paidOk()&&live().lose.k>=3?[[`Рятунок: ${st.tm?'+20 секунд':'+5 ходів'} · ≈ $0.99`,'soft','paid']]:[]),['Спробувати ще','','again'],['Мапа','alt','map']]);
  if(v==='paid'){if(await demoPay('Рятунок рівня','≈ $0.99')){st.moves+=st.tm?20:5;ui();busy=false;armHint()}else{busy=false;finish(false)}}
  else if(v==='more'){save.honey-=25;st.moves+=st.tm?20:5;ui();busy=false;armHint()}else if(v==='again')openLevel(st.n);else show('map')}}
 $('pause').onclick=async()=>{if(busy)return;const v=await modal('<h2>Пауза</h2><p>'+(st.hive!=null?'Майстерня':st.tag||'Рівень '+st.n)+' · '+lim(st.moves,st)+'</p>'+(st.rules?`<ul class="sc">${st.rules.map((r,i)=>`<li class="${i&&!starState(r,false)?'no':''}"><img src="a/ui_star.webp" alt="">${r.t}</li>`).join('')}</ul>`:''),[['Продовжити','',0],['Переграти','soft','again'],...(save.dev?[['DEV: перемога ★★★','alt','dwin'],['DEV: програш','alt','dlose'],['DEV: зарядити бусти','alt','dch']]:[]),['Соти','soft half','skin'],['Як грати','soft half','help'],['На мапу','alt half','map'],['У меню','alt half','menu']]);
@@ -1850,7 +1860,7 @@ const HIVE_LV=[{reward:50,threads:1,token:2},{reward:40,threads:2,token:5},{rewa
 /* ===== ПАСІКА: кілька вуликів по колу ===== */
 const HIVES=[{n:'Рідний вулик',fam:'Сім\'я Ліпи',f:'lipa',need:0},{n:'Вулик Віскуні',fam:'Сім\'я майстрині',f:'viskunia',need:25},{n:'Вулик Жалки',fam:'Сім\'я сторожів',f:'zhalka',need:60},
  {n:'Вулик Прополіски',fam:'Сім\'я цілительок',f:'propoliska',need:110},{n:'Вулик Мандрівки',fam:'Сім\'я розвідниць',f:'mandrivka',need:180},{n:'Королівський вулик',fam:'Сім\'я Королеви',f:'queen',need:270}];
-const GS=700,HX=540; /* GS — відстань між вуликами; тло (920 px) повторюється незалежно */ /* ширина сегмента панорами й центр вулика в ньому (у пікселях сцени 1080×1920) */
+const GS=700,HX=540; /* GS — відстань між вуликами; тло повторюється незалежно */ /* ширина сегмента панорами й центр вулика в ньому (у пікселях сцени 1080×1920) */
 const LAY={Shadow:[540,1050,821,190],Smoke:[338,286,170,213],Body:[540,813,842,561],Door:[499,887,236,234],Win:[643,747,119,126],Glow:[643,742,235,235],Drip:[869,671,42,98],Roof:[540,470,813,406.5],Up:[861,308,115,137],DoorHit:[499,887,236,234]};
 const lockSrc=n=>n<=4?`a/lock${n}.webp`:`a/ov/lock${n}.webp`;
 let HI=0,hOff=0,hK=1,hVw=1,hAnim=0,flyT0=0,doorT=0;
@@ -1884,7 +1894,10 @@ function hiveVisual(i){const g=$('hGroups').children[i],h=save.hives[i],op=hOpen
  g.querySelector('.hsign small').textContent=op?`${STAGES[h.stage].n} · ${'★'.repeat(h.stage)}${'☆'.repeat(3-h.stage)}`:`Відкриється за ${HIVES[i].need}★`}
 function canActH(i){const h=save.hives[i];return hOpen(i)&&h.stage<3&&Object.entries(needsOf(i)).every(([m,n])=>(save.hive.mats[m]||0)>=n)}
 function canAct(){return HIVES.some((_,i)=>canActH(i))}
-function openHive(){hivesInit();if(!$('hGroups').children.length)buildHives();fitHive();hOff=hTarget(HI);hRender();HIVES.forEach((_,i)=>hiveVisual(i));hSettle();setTimeout(()=>maybeOffer('hive'),900);
+const PANO={spring:'Весна',summer:'Літо',autumn:'Осінь',winter:'Зима'},panoAuto=()=>['winter','spring','summer','autumn'][Math.floor((new Date().getMonth()+1)%12/3)],
+ panoBg=k=>`a/hive/pano${k==='summer'?'':'_'+k}.webp`;
+function setPano(){const k=PANO[save.pano]?save.pano:panoAuto(),b=$('hBg').style;b.backgroundImage=`url(${panoBg(k)})`;b.backgroundSize=(k==='summer'?920:1920)+'px 1920px'}
+function openHive(){setPano();hivesInit();if(!$('hGroups').children.length)buildHives();fitHive();hOff=hTarget(HI);hRender();HIVES.forEach((_,i)=>hiveVisual(i));hSettle();setTimeout(()=>maybeOffer('hive'),900);
  clearInterval(doorT);doorT=setInterval(()=>{if($('hive').hidden){clearInterval(doorT);return}const g=$('hGroups').children[HI],d=g.querySelector('.gDoor');if(!d)return;if(!hOpen(HI)||HV().stage<1){if(!d.src.endsWith('Closed.webp'))d.src='a/hive/Entrance_Closed.webp';return}const t=(performance.now()-flyT0)%9600;const open=t>2400&&t<3250||t>4450&&t<5450;const src=`a/hive/Entrance_${open?'Open':'Closed'}.webp`;if(!d.src.endsWith(src))d.src=src},100)}
 function harvUI(){const b=$('hHarv');if(!b)return;const ok=harvReady(),a=harvAmt();b.classList.toggle('ready',ok);b.innerHTML=`<img src="a/honey.webp" alt="">${ok?`Зібрати урожай: +${a} меду`:`Урожай через ${hhmm(HARV_MS-(Date.now()-live().harv))}`}`}
 function hiveDeco(){const g=$('hGroups').children[0];if(!g)return;g.querySelectorAll('.hdeco').forEach(e=>e.remove());for(const d of live().deco)g.insertAdjacentHTML('beforeend',`<img class="hdeco d-${d}" src="a/d/${d}.webp" alt="">`);const gold=live().gold||clubOn();$('hGroups').querySelectorAll('.hg').forEach(x=>x.classList.toggle('goldf',gold))}
@@ -1932,11 +1945,12 @@ $('ringBox').addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b)
 /* кімната кожної родини: вигляд залежить від того, наскільки відбудовано вулик */
 const ROOM=[['Світлиця Ліпи','lipa_full',['Заходь, у печі вже тепло!','Ой, як гарно стає вдома!']],['Майстерня Віскуні','sq_viskunya',['Допоможеш розплутати нитки?','З рівних ниток — рівні соти!']],['Вартівня Жалки','sq_zhalka',['На варті спокійно. Поки що!','Щит начищено, можна й попрацювати.']],
  ['Комора Прополіски','sq_propoliska',['Сідай, онучко, чаю з липи наллю.','Кожна травичка має своє місце.']],['Кімната Мандрівки','sq_mandrivka',['Я щойно з-за річки, там цвіте гречка!','Мапа готова, летимо?']],['Тронна зала','queen_awake',['Вітаю в моєму палаці!','Добра праця солодша за мед.']]];
+const roomWho=i=>{const f=HIVES[i].f,w=f==='viskunia'?'viskunya':f,rich=save.hives[i].stage>2;return w==='queen'?pz(rich?'queen_bread':'queen_welcome'):rich||xmas()?pose(w):`a/${ROOM[i][1]}.webp`};
 const roomImg=()=>`a/hive/r/${HIVES[HI].f}_${['empty','cozy','cozy','rich'][HV().stage]}.webp`;
 let wAll=false;
 function openWork(){hivesInit();const i=HI,h=HV(),RM=ROOM[i],LV=hiveLv(i),n=LV.filter((_,k)=>h.done[k]).length;$('wHoney').textContent=save.honey;
  $('wTitle').innerHTML=`<h2>${RM[0]}</h2><small>${h.stage<3?'Відбудовуй вулик — кімната гарнішатиме':'Тут усе сяє!'}</small>`;
- $('work').style.backgroundImage=`url(${roomImg()})`;$('wWho').hidden=wAll;$('wWho').innerHTML=`<img src="a/${RM[1]}.webp" alt=""><div class="felt wsay">${RM[2][h.stage>1?1:0]}</div>`;
+ $('work').style.backgroundImage=`url(${roomImg()})`;$('wWho').hidden=wAll;$('wWho').innerHTML=`<img src="${roomWho(i)}" alt=""><div class="felt wsay">${RM[2][h.stage>1?1:0]}</div>`;
  const first=!save.seen.wHow;$('wHow').hidden=!first&&!$('wHow').dataset.open;
  $('wHow').innerHTML=`<button class="x" aria-label="Сховати">✕</button><b>Як це працює</b><ol><li>Обери замовлення нижче й натисни «Грати».</li><li>У центрі поля — фішка, обплетена червоними нитками.</li><li>Збирай 3+ однакових фішок <b>поруч із нею</b> — кожен збіг рве одну нитку.</li><li>Порвеш усі нитки — отримаєш мед. За мед купуй матеріали й відбудовуй вулик.</li></ol>`;
  $('wProg').innerHTML=`Виконано ${n} з ${LV.length} замовлень${h.bonus?' · бонус отримано':' · за всі — ліхтар і рушник у подарунок'}<div class="bar"><i style="width:${n/LV.length*100}%"></i></div>`;
@@ -1999,14 +2013,14 @@ const hhmm=ms=>{const m=Math.ceil(ms/6e4);return m>=60?`${Math.floor(m/60)} го
 function easter(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),dd=(d+e+114)%31+1;return new Date(y,m-1,dd+13)}
 const EVI=e=>`<img src="${e.img}" alt="">`,DECI=e=>`<img src="a/d/${e.deco}.webp" alt="">`;
 const EVENTS=[
- {id:'mykolai',n:'Миколаїв мішечок',cur:'пряники',curG:'пряників',img:'a/s/cur_gingerbread.webp',bg:'a/m/map_winter_woods.webp',mi:20,from:[12,6],to:[12,19],deco:'gift',lip:'Святий Миколай лишив мішечки по всій пасіці!'},
- {id:'shchedryi',n:'Щедрий вечір',cur:'зірочки',curG:'зірочок',img:'a/s/cur_star.webp',bg:'a/m/map_christmas_eve.webp',mi:21,from:[12,20],to:[1,14],deco:'star',lip:'Колядуємо! Збирай зірочки — прикрасимо вулик колядницькою зіркою.'},
- {id:'valentyn',n:'Медова валентинка',cur:'сердечка',curG:'сердечок',img:'a/s/cur_heart.webp',bg:'a/m/map_cherry_orchard.webp',mi:6,from:[2,10],to:[2,24],deco:'heart',lip:'Бджілки шлють одна одній медові сердечка!'},
- {id:'pysanka',n:'Писанкова пасіка',cur:'писанки',curG:'писанок',img:'a/s/cur_pysanka.webp',bg:'a/m/map_lavender.webp',mi:10,easter:1,deco:'egg',lip:'Великдень! Шукай писанки на квітучому лузі.'},
- {id:'lypa',n:'Цвіт липи',cur:'липовий цвіт',curG:'липового цвіту',img:'a/linden.webp',bg:'a/ch_linden.webp',mi:1,from:[5,15],to:[5,31],deco:'linden',lip:'Липа цвіте — найсолодший мед року!'},
- {id:'kupalo',n:'Купальська ніч',cur:'віночки',curG:'віночків',img:'a/s/cur_wreath.webp',bg:'a/m/map_kupala_night.webp',mi:14,from:[6,20],to:[7,7],deco:'wreath',lip:'Купальська ніч! Пускаємо віночки й шукаємо цвіт папороті.'},
- {id:'spas',n:'Медовий Спас',cur:'яблучка',curG:'яблучок',img:'a/s/cur_apple.webp',bg:'a/m/map_apple_harvest.webp',mi:13,from:[8,20],to:[9,5],deco:'apple',lip:'Спас! Святимо мед і збираємо яблука.'},
- {id:'osin',n:'Осінній збір',cur:'жолуді',curG:'жолудів',img:'a/ov/acorn.webp',bg:'a/m/map_autumn_woods.webp',mi:17,from:[10,20],to:[10,31],deco:'acorn',lip:'Готуємо комору на зиму — збирай жолуді!'}];
+ {id:'mykolai',pic:'viskunya_xmas',n:'Миколаїв мішечок',cur:'пряники',curG:'пряників',img:'a/s/cur_gingerbread.webp',bg:'a/m/map_winter_woods.webp',mi:20,from:[12,6],to:[12,19],deco:'gift',lip:'Святий Миколай лишив мішечки по всій пасіці!'},
+ {id:'shchedryi',pic:'lipa_xmas',n:'Щедрий вечір',cur:'зірочки',curG:'зірочок',img:'a/s/cur_star.webp',bg:'a/m/map_christmas_eve.webp',mi:21,from:[12,20],to:[1,14],deco:'star',lip:'Колядуємо! Збирай зірочки — прикрасимо вулик колядницькою зіркою.'},
+ {id:'valentyn',pic:'lipa_joy',n:'Медова валентинка',cur:'сердечка',curG:'сердечок',img:'a/s/cur_heart.webp',bg:'a/m/map_cherry_orchard.webp',mi:6,from:[2,10],to:[2,24],deco:'heart',lip:'Бджілки шлють одна одній медові сердечка!'},
+ {id:'pysanka',pic:'queen_welcome',n:'Писанкова пасіка',cur:'писанки',curG:'писанок',img:'a/s/cur_pysanka.webp',bg:'a/m/map_lavender.webp',mi:10,easter:1,deco:'egg',lip:'Великдень! Шукай писанки на квітучому лузі.'},
+ {id:'lypa',pic:'lipa_honey',n:'Цвіт липи',cur:'липовий цвіт',curG:'липового цвіту',img:'a/linden.webp',bg:'a/ch_linden.webp',mi:1,from:[5,15],to:[5,31],deco:'linden',lip:'Липа цвіте — найсолодший мед року!'},
+ {id:'kupalo',pic:'lipa_kupala',n:'Купальська ніч',cur:'віночки',curG:'віночків',img:'a/s/cur_wreath.webp',bg:'a/m/map_kupala_night.webp',mi:14,from:[6,20],to:[7,7],deco:'wreath',lip:'Купальська ніч! Пускаємо віночки й шукаємо цвіт папороті.'},
+ {id:'spas',pic:'lipa_autumn',n:'Медовий Спас',cur:'яблучка',curG:'яблучок',img:'a/s/cur_apple.webp',bg:'a/m/map_apple_harvest.webp',mi:13,from:[8,20],to:[9,5],deco:'apple',lip:'Спас! Святимо мед і збираємо яблука.'},
+ {id:'osin',pic:'propoliska_joy',n:'Осінній збір',cur:'жолуді',curG:'жолудів',img:'a/ov/acorn.webp',bg:'a/m/map_autumn_woods.webp',mi:17,from:[10,20],to:[10,31],deco:'acorn',lip:'Готуємо комору на зиму — збирай жолуді!'}];
 function evWindow(e,now=new Date()){const y=now.getFullYear();
  if(e.easter){for(const yy of[y-1,y,y+1]){const E=easter(yy),a=new Date(E);a.setDate(a.getDate()-6);const b=new Date(E);b.setDate(b.getDate()+8);if(now>=a&&now<b)return{a,b,key:e.id+yy}}return null}
  for(const yy of[y-1,y]){const a=new Date(yy,e.from[0]-1,e.from[1]),b=new Date(e.to[0]<e.from[0]?yy+1:yy,e.to[0]-1,e.to[1]+1);if(now>=a&&now<b)return{a,b,key:e.id+yy}}return null}
@@ -2083,7 +2097,7 @@ function tasksHtml(){const L=live(),T=L.tasks,allc=T.list.every(t=>t.claim),S=L.
 function eventHtml(){const s=evState();if(!s)return'';const{E,S}=s,days=Math.ceil((E.b-new Date())/864e5);
  const nx=S.got,steps=EVTR.map((t,i)=>{const got=S.got>i,can=!got&&S.tot>=t;return`<div class="evst ${got?'got':can?'can':''}"><b>${t}</b><span>${i===9?fimg('a/ach/medal.webp'):''}</span><small>${rewTxt(EVRW(i))}</small></div>`}).join('');
  return`<div class="felt lcard lhead"><span class="evi">${EVI(E)}</span><div><b>${E.n}</b><small>Ще ${days} ${pl(days,'день','дні','днів')} · ${E.cur}: <b>${S.cur}</b></small></div></div>
- <div class="felt lcard"><small>${E.lip} Головна нагорода — прикраса вулика назавжди.</small></div>
+ <div class="felt lcard evlip"><img src="${pz(E.pic)}" alt=""><small>${E.lip} Головна нагорода — прикраса вулика назавжди.</small></div>
  <div class="evlv">${[...Array(EVN)].map((_,i)=>{const done=S.done[i],open=i===0||S.done[i-1];return`<button class="felt evn ${done?'done':open?'open':'lk'}" data-a="evlv" data-i="${i}" ${open?'':'disabled'}><span class="evi">${i===EVN-1?fimg('a/node_rematch.webp'):EVI(E)}</span><b>${i+1}</b>${done?'<small>'+'★'.repeat(done)+'</small>':''}</button>`}).join('')}</div>
  ${nx<EVTR.length?`<div class="felt lcard lrow w-honey"><img src="a/chest.webp" alt=""><div class="lt"><b>${rewTxt(EVRW(nx))}</b><div class="bar"><i style="width:${Math.min(100,S.tot/EVTR[nx]*100)}%"></i></div><small>Наступна нагорода · ${Math.min(S.tot,EVTR[nx])} / ${EVTR[nx]}</small></div>${S.tot>=EVTR[nx]?`<button class="btn sm" data-a="evrw" data-i="${nx}">Забрати</button>`:''}</div>`:''}
  ${fold('track','violet',fimg('a/ui_star.webp'),'Усі нагороди події',`Отримано ${S.got} з ${EVTR.length}`,`<div class="evtrack">${steps}</div><small>Після свята залишок перетвориться на мед.</small>`)}`}
@@ -2181,7 +2195,7 @@ const prizeTxt=p=>{const ks=Object.keys(p);return ks.length>1?'Скринька:
 function splash(box,x,y){for(let i=0;i<12;i++){const d=document.createElement('i'),a=i/12*Math.PI*2+Math.random()*.4,r=50+Math.random()*50;d.className='drp';d.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-20}px;--r:${rnd(360)}deg`;box.appendChild(d);setTimeout(()=>d.remove(),900)}}
 async function daily(){
 if(save.daily===today())return;
-const w=modal(`<div class="daily"><h2>З поверненням!</h2><div class="rays"><img src="a/chest_open.webp" alt="Скриня"></div><div class="rew"><span><img src="a/honey.webp" alt="">+25 меду</span></div><p>У вулику на тебе чекають запечатані соти. Розкрий одну — там підсилення!</p></div>`,[['До сот','soft',1]]);$('mBox').classList.add('dk');await w;
+const w=modal(`<div class="daily"><h2>З поверненням!</h2><div class="rays"><img src="${pz('lipa_honey')}" alt="Ліпа з краплею меду"></div><div class="rew"><span><img src="a/honey.webp" alt="">+25 меду</span></div><p>У вулику на тебе чекають запечатані соти. Розкрий одну — там підсилення!</p></div>`,[['До сот','soft',1]]);$('mBox').classList.add('dk');await w;
 save.honey+=25;
 const pool=PRIZES.slice().sort(()=>Math.random()-0.5),W=88,H=W*0.866,C=[132,131];
 const pos=[[0,0],[W,0],[-W,0],[W/2,H],[-W/2,H],[W/2,-H],[-W/2,-H]].map(([x,y])=>[C[0]+x,C[1]+y]);
@@ -2199,25 +2213,29 @@ await p;save.daily=today();persist();$('mapHoney').textContent=save.honey}
 /* ===== ЗАСТАВКА: варіанти ===== */
 const SPL={classic:{t:'Класична',bg:'a/splash.webp',fx:null},
  lipa:{t:'Ліпа вітає',bg:'a/ch_sun.webp',fx:'petals',sub:'Ліпа вже чекає на тебе',lipa:['Привіт! Летимо?','Вулик чекає!','Я скучила!']},
- spring:{t:'Весна',bg:'a/m/map_cherry_orchard.webp',fx:'petals',sub:'Сади цвітуть — час по нектар!',lipa:['Весна прийшла!','Летимо по нектар!']},
- kupala:{t:'Купальська ніч',bg:'a/m/map_kupala_night.webp',fx:'fire',night:1,sub:'Шукай цвіт папороті!',lipa:['Яка ніч!','Світлячки світять!']},
- autumn:{t:'Осінь',bg:'a/m/map_autumn_woods.webp',fx:'leaves',sub:'Збираємо мед на зиму',lipa:['Листя кружляє!','Мед на зиму!']},
- winter:{t:'Різдво',bg:'a/m/map_christmas_eve.webp',fx:'snow',night:1,sub:'Веселих свят!',lipa:['Щедрий вечір!','Колядуємо!']},
+ spring:{t:'Весна',bg:'a/m/map_cherry_orchard.webp',fx:'petals',sub:'Сади цвітуть — час по нектар!',pic:'lipa_joy',lipa:['Весна прийшла!','Летимо по нектар!']},
+ kupala:{t:'Купальська ніч',bg:'a/m/map_kupala_night.webp',fx:'fire',night:1,sub:'Шукай цвіт папороті!',pic:'lipa_kupala',lipa:['Яка ніч!','Світлячки світять!']},
+ autumn:{t:'Осінь',bg:'a/m/map_autumn_woods.webp',fx:'leaves',sub:'Збираємо мед на зиму',pic:'lipa_autumn',lipa:['Листя кружляє!','Мед на зиму!']},
+ winter:{t:'Різдво',bg:'a/m/map_christmas_eve.webp',fx:'snow',night:1,win:1,sub:'Веселих свят!',pic:'lipa_xmas',lipa:['Щедрий вечір!','Колядуємо!']},
+ newyear:{t:'Новий рік',bg:'a/spl_newyear.webp',fx:'snow',night:1,win:1,sub:'З Новим роком, пасіко!'},
+ easter:{t:'Великдень',bg:'a/spl_easter.webp',fx:'petals',sub:'Повний кошик писанок для тебе'},
+ beeday:{t:'День бджоли',bg:'a/spl_beeday.webp',fx:'petals',sub:'Сьогодні свято всіх бджіл!'},
+ independence:{t:'День Незалежності',bg:'a/spl_independence.webp',fx:null,sub:'Зі святом, рідна Україно!'},
  chase:{t:'Погоня в небі',bg:'a/spl_chase.webp',fx:'petals',sub:'Наздоганяй розвідників шершня!'},
  dew:{t:'Ранкова роса',bg:'a/spl_dew.webp',fx:'petals',sub:'Перша крапля нектару — твоя'},
  cocoon:{t:'Сон Королеви',bg:'a/spl_cocoon.webp',fx:'fire',night:1,sub:'Розбуди Королеву вулика'},
  auto:{t:'За порою року'}};
-function splAuto(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate(),md=m*100+dd;
- if(md>=1215||md<=119)return'winter';if(md>=620&&md<=710)return'kupala';if(m>=3&&m<=5)return'spring';if(m>=9&&m<=11)return'autumn';return'lipa'}
+function splAuto(){const md=mdNow(),m=md/100|0;
+ if(md>=1226||md<=105)return'newyear';if(xmas())return'winter';if(evWindow({id:'',easter:1}))return'easter';if(md>=518&&md<=522)return'beeday';if(md>=822&&md<=826)return'independence';if(md>=620&&md<=710)return'kupala';if(m>=3&&m<=5)return'spring';if(m>=9&&m<=11)return'autumn';return'lipa'}
 let sfxRaf=0;
 /* музика заставки: грає одразу, де це дозволено, інакше — з першого дотику */
 function sndUi(){const on=(save.snd?.music??1)!==0,w=on&&!SND.live();$('spSnd').className='rb c-teal spsnd'+(on?w?' wait':' play':' off');$('spSnd').setAttribute('aria-label',on?'Вимкнути музику':'Увімкнути музику');$('spHint').hidden=!w}
 SND.onstate=sndUi;
 $('spSnd').onclick=()=>{if(SND.fresh())return;SND.set('music',!((save.snd?.music??1)!==0));sndUi()};
-function applySplash(){const key=save.splash||'auto',k=key==='auto'?splAuto():key,V=SPL[k]||SPL.classic,sp=$('splash');SND.music(k==='winter'?'winter':'title');sndUi();
+function applySplash(){const key=save.splash||'auto',k=key==='auto'?splAuto():key,V=SPL[k]||SPL.classic,sp=$('splash');SND.music(V.win?'winter':'title');sndUi();
  $('sbg').style.backgroundImage=`url(${V.bg})`;sp.classList.toggle('night',!!V.night);
  sp.querySelector('.sub').textContent=V.sub||'Допоможи Ліпі відбудувати рідний вулик';
- const L=$('slipa');L.hidden=!V.lipa;if(V.lipa){faceBg($('sFace'),'lipa');let i=0;const seq=[0,2,4,8,1];
+ const L=$('slipa');L.hidden=!V.lipa;if(V.lipa){L.firstElementChild.src=V.pic?pz(V.pic):'a/lipa_full.webp';faceBg($('sFace'),'lipa');let i=0;const seq=[0,2,4,8,1];
   const tick=()=>{if(sp.hidden||L.hidden)return;frame($('sFace'),seq[i%seq.length]);$('sSay').textContent=V.lipa[i%V.lipa.length];i++;clearTimeout(L._t);L._t=setTimeout(tick,2200)};tick();
   L.onclick=()=>{frame($('sFace'),5);setTimeout(()=>frame($('sFace'),4),500);splashAt(L.getBoundingClientRect().left+L.clientWidth/2,L.getBoundingClientRect().top+L.clientHeight*0.4)}}
  const cv=$('sfx');cv.width=innerWidth;cv.height=innerHeight;cancelAnimationFrame(sfxRaf);const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);if(!V.fx)return;
@@ -2227,8 +2245,8 @@ function applySplash(){const key=save.splash||'auto',k=key==='auto'?splAuto():ke
    c.save();c.translate(p.x,p.y);c.fillStyle=p.c;if(F.glow){c.globalAlpha=.5+.5*Math.sin(p.ph*3);c.shadowColor='#ffd25a';c.shadowBlur=10;c.beginPath();c.arc(0,0,p.r,0,6.3);c.fill()}
    else if(F.leaf){c.rotate(p.a);c.globalAlpha=.9;c.beginPath();c.ellipse(0,0,p.r,p.r*0.55,0,0,6.3);c.fill()}else{c.globalAlpha=.9;c.beginPath();c.arc(0,0,p.r,0,6.3);c.fill()}c.restore()}};sfxRaf=requestAnimationFrame(step)}
 async function splashPicker(){const cur=save.splash||'auto';
- const p=modal(`<h2>Заставка</h2><p>Яку картинку показувати на старті гри.</p><div class="splv">${Object.entries(SPL).map(([k,V])=>`<button class="${k===cur?'on':''}" data-k="${k}"><i style="background-image:url(${(k==='auto'?SPL[splAuto()]:V).bg})"></i><span>${V.t}${k==='auto'?' · зараз: '+SPL[splAuto()].t:''}</span></button>`).join('')}</div>`,[['Переглянути','soft','see'],['Готово','',1]]);
- $('mBox').querySelectorAll('.splv button').forEach(b=>b.onclick=()=>{save.splash=b.dataset.k;persist();$('mBox').querySelectorAll('.splv button').forEach(x=>x.classList.toggle('on',x===b))});
+ const p=modal(`<h2>Заставка</h2><p>Яку картинку показувати на старті гри.</p><div class="splv">${Object.entries(SPL).map(([k,V])=>`<button class="${k===cur?'on':''}" data-k="${k}"><i style="background-image:url(${(k==='auto'?SPL[splAuto()]:V).bg})"></i><span>${V.t}${k==='auto'?' · зараз: '+SPL[splAuto()].t:''}</span></button>`).join('')}</div><h2>Пора року на пасіці</h2><div class="splv pn">${[['auto','За календарем',panoAuto()],...Object.entries(PANO).map(([k,t])=>[k,t,k])].map(([k,t,b])=>`<button class="${k===(save.pano||'auto')?'on':''}" data-k="${k}"><i style="background-image:url(${panoBg(b)})"></i><span>${t}</span></button>`).join('')}</div>`,[['Переглянути','soft','see'],['Готово','',1]]);
+ $('mBox').querySelectorAll('.splv').forEach(g=>{const B=g.querySelectorAll('button');B.forEach(b=>b.onclick=()=>{save[g.classList.contains('pn')?'pano':'splash']=b.dataset.k;persist();B.forEach(x=>x.classList.toggle('on',x===b))})});
  if(await p==='see')toMenu()}
 $('play').onclick=async()=>{cancelAnimationFrame(sfxRaf);$('splash').classList.add('hide');setTimeout(()=>$('splash').hidden=true,500);show('map');if(save.level===1&&!save.seen[1]){openLevel(1);return}await daily();coachMap()};
 applySplash();
