@@ -134,10 +134,10 @@ img{-webkit-user-drag:none}
 <div class="wood chip"><img src="a/ui_star.webp" alt="Зірки"><span id="mapStars">0</span></div>
 <button class="imgbtn" id="mapSet" aria-label="Налаштування"><img src="a/ui_settings.webp" alt=""></button>
 </div>
-<div class="wood mtitle" id="mTitle"></div>
+<button class="wood mtitle" id="mTitle" aria-label="Відкрити мапу світу"></button>
 <div class="mrail" id="mRail"></div>
 <div class="mbar" id="mbar"><button class="felt mact" id="mapHive" aria-label="Вулик"><img src="a/hive_badge.webp" alt=""><b>Вулик</b><i class="dot" id="dotHive" hidden>!</i></button><button class="felt mact" id="mapSquad" aria-label="Загін"><span class="face" id="sqFace"></span><b>Загін</b><i class="dot" id="dotSquad" hidden>!</i></button><button class="felt mact" id="mapChest" aria-label="Скриня за зірки"><img src="a/chest.webp" alt=""><b id="chTxt"></b></button></div><div class="bees" id="beesMap"></div>
-<div class="chsw"><button class="wood chb" id="chPrev" aria-label="Попередній розділ">◀</button><div class="felt chname" id="chName"></div><button class="wood chb" id="chNext" aria-label="Наступний розділ">▶</button></div>
+<div class="chsw"><button class="wood chb" id="chPrev" aria-label="Попередній розділ">◀</button><button class="felt chname" id="chName" aria-label="Відкрити мапу світу"></button><button class="wood chb" id="chNext" aria-label="Наступний розділ">▶</button></div>
 </section>
 
 <!-- ГРА -->
@@ -452,6 +452,11 @@ p.demo{font-size:12px;color:var(--muted);background:#0000000d;border-radius:10px
 <div class="htop"><button class="imgbtn" id="lBack" aria-label="На мапу"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22" fill="#c8372d" stroke="#fdf3dc" stroke-width="3"/><path d="M28 14 L18 24 L28 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="wood chip"><img src="a/honey.webp" alt="Мед"><span id="lHoney">0</span></div></div>
 <div class="ltabs" id="lTabs"></div><div class="lbody" id="lBody"></div>
 </section>
+<section id="world" class="screen" hidden>
+<div class="whead"><button class="imgbtn" id="wBack" aria-label="Назад до розділу"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22" fill="#c8372d" stroke="#fdf3dc" stroke-width="3"/><path d="M28 14 L18 24 L28 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="wood"><h2>Світ Вулика</h2><small id="wSub"></small></div></div>
+<div class="bees" id="beesWorld"></div><div id="wMap"></div><p id="wHint">Веди пальцем по сотах — побачиш назви.<br>Відпусти — і полетиш туди.</p><div class="felt" id="wTip" hidden></div>
+<div class="wfoot"><button class="btn alt" id="wFirst">До початку</button><button class="btn" id="wCur">Де я зараз</button></div>
+</section>
 <section id="squad" class="screen" hidden><div class="sqwrap">
 <div class="htop"><button class="imgbtn" id="sqBack" aria-label="На мапу"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="22" fill="#c8372d" stroke="#fdf3dc" stroke-width="3"/><path d="M28 14 L18 24 L28 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="wood chip"><img src="a/honey.webp" alt="Мед"><span id="sqHoney">0</span></div></div>
 <div class="wood htitle"><h2>Загін · соти навичок</h2><small>Прокачуй бусти бджілок за мед</small></div>
@@ -621,6 +626,36 @@ p.demo{font-size:12px;color:var(--muted);background:#0000000d;border-radius:10px
 .bees{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 #game .bees{z-index:0}
 #map .bees{z-index:0}
+/* ===== МАПА СВІТУ ===== */
+#world{z-index:12;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 45%,#0000 35%,#04262b99),url(a/tex/felt_teal.webp) 0 0/170px}
+#mTitle,#chName{border:0;font:inherit;cursor:pointer}#mTitle{color:#fff3d4;padding-right:46px}#chName{color:inherit}
+.mtitle .wic{position:absolute;right:12px;top:50%;width:26px;height:26px;margin-top:-13px}
+#mTitle:active,#chName:active{filter:brightness(1.1)}
+.whead{position:absolute;left:0;right:0;top:0;max-width:480px;margin:0 auto;padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:3}
+.whead .wood{flex:1;padding:8px 14px;text-align:center}.whead h2{margin:0;font:700 20px/1.15 Lora,serif}.whead small{font-size:13px;opacity:.9}
+#wMap{position:absolute;left:0;top:0}
+#wMap svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.wt{position:absolute;border:0;padding:0;background:none;transition:transform .16s;animation:wtin .42s backwards cubic-bezier(.3,1.5,.6,1);-webkit-tap-highlight-color:transparent}
+@keyframes wtin{from{transform:scale(0);opacity:0}}
+.wt i,.wt b{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.wt i{background:linear-gradient(160deg,#ffd873,#e8961b 55%,#b96a0c)}
+.wt b{inset:5.5%;background:url(a/world.webp) var(--p)/600% 600%;box-shadow:inset 0 0 0 99px #0000}
+.wt.full i{background:linear-gradient(160deg,#fff6c4,#ffcf3a 45%,#fff1a8 60%,#e79a12)}
+.wt.lock i{background:linear-gradient(160deg,#5d8086,#2c4c52)}.wt.lock b{filter:grayscale(.7) brightness(.62)}
+.wt .wn{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);min-width:1.9em;padding:0 .35em;border-radius:99px;background:var(--felt);border:1.5px solid var(--wood);color:var(--ink);font:900 var(--f)/1.35 Nunito;box-sizing:border-box}
+.wt .ws{position:absolute;left:0;right:0;top:15%;font:900 calc(var(--f)*.88)/1 Nunito;color:#fff;text-shadow:0 0 3px #3b2410,0 1px 2px #3b2410,0 0 5px #3b2410;text-align:center}
+.wt.lock .wn{background:#c9d3cf;border-color:#2c4c52}.wt.lock .wl{position:absolute;left:30%;top:20%;width:40%}
+.wt.hot{transform:scale(1.22);z-index:5!important}.wt.here{z-index:4!important}
+.wt.here i{animation:whr 1.1s ease-in-out infinite alternate}@keyframes whr{to{filter:brightness(1.35)}}
+.wt .wb{position:absolute;left:8%;top:-34%;width:84%;filter:drop-shadow(0 4px 3px #0007);animation:hop2 1.3s ease-in-out infinite}@keyframes hop2{50%{transform:translateY(-6px)}}
+#wHint{position:absolute;left:12px;right:12px;margin:0;text-align:center;color:#e6f2e4;font-weight:800;font-size:14px;line-height:1.35;pointer-events:none;text-shadow:0 1px 3px #04262b}
+#wTip{position:absolute;z-index:8;pointer-events:none;padding:8px 14px;text-align:center;white-space:nowrap}
+#wTip b{display:block;font:700 18px/1.15 Lora,serif}#wTip small{font-size:13px;color:var(--muted);font-weight:800}
+.wfoot{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:10px 12px 14px;display:flex;gap:10px;z-index:3}
+.wfoot .btn{flex:1;font-size:17px;padding:0 10px;min-height:50px}
+#wFly{position:fixed;inset:0;z-index:60;background:center/cover no-repeat;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:clip-path .62s cubic-bezier(.6,0,.25,1),opacity .35s}
+#wFly h2{margin:0;padding:12px 24px;font:700 26px/1.15 Lora,serif;max-width:80vw;text-align:center;animation:wtin .4s .22s backwards}
+@media(prefers-reduced-motion:reduce){.wt,.wt i,.wt .wb,#wFly h2{animation:none}}
 #game>.hud,#game>#wrap,#game>.bar{position:relative;z-index:1}
 .bee{position:absolute;left:0;top:0;width:58px;height:52px;will-change:transform}
 .bee img{position:absolute;inset:0;width:100%;height:100%;animation:flap .16s linear infinite}
@@ -1022,18 +1057,19 @@ const cx=(c,r)=>OX+S*ux(c,r);
 const cy=(c,r)=>OY+S*uy(r);
 const rt=()=>st.types[rnd(st.ty)];
 
-function show(id){SND.music(id==='game'?(st.g==='boss'?'boss':'game'):id==='hive'||id==='work'||id==='squad'?'hive':'map',id==='game'&&(st.g==='hornet'||st.g==='boss')?st.foe:null);for(const s of['map','game','hive','work','squad','live'])$(s).hidden=s!==id;if(id==='map')openMap();if(id==='hive')openHive();if(id==='work')openWork();if(id==='squad')openSquad();if(id==='live')renderLive()}
+function show(id){SND.music(id==='game'?(st.g==='boss'?'boss':'game'):id==='hive'||id==='work'||id==='squad'?'hive':'map',id==='game'&&(st.g==='hornet'||st.g==='boss')?st.foe:null);if(id==='map'&&!$('game').hidden&&!mapGo&&st.n<save.level-1)mapGo=[Math.floor((st.n-1)/PER),(st.n-1)%PER];for(const s of['map','world','game','hive','work','squad','live'])$(s).hidden=s!==id;if(id==='map')openMap();if(id==='hive')openHive();if(id==='work')openWork();if(id==='squad')openSquad();if(id==='live')renderLive();if(id==='world')openWorld()}
 
 /* ===== МАПА В ПЕРСПЕКТИВІ ===== */
-let mapCh=0,mapPg=0,bgFront='mbgA';
+let mapCh=0,mapPg=0,mapGo=null,bgFront='mbgA';
 const ppOf=ch=>BGS[chap(ch).bgi].pp,pgFirst=()=>mapCh*PER+mapPg*ppOf(mapCh)+1;
 const curCh=()=>Math.floor((Math.min(save.level,TOTAL)-1)/PER);
 function openMap(){
 $('mapHoney').textContent=save.honey;$('mapStars').textContent=totalStars();
-mapCh=curCh();mapPg=Math.floor(((Math.min(save.level,TOTAL)-1)%PER)/ppOf(mapCh));live();liveRail();setBg(mapCh,true);renderChap();buildNodes();drawMap();chestUI();mapBadges();setTimeout(coachMap,500);setTimeout(liveMapEnter,900)}
+/* mapGo — [розділ, місце в розділі], куди відкрити мапу; без нього — на поточний рівень */
+const[gc,gi]=mapGo||[curCh(),(Math.min(save.level,TOTAL)-1)%PER];mapGo=null;mapCh=gc;mapPg=Math.floor(gi/ppOf(mapCh));live();liveRail();setBg(mapCh,true);renderChap();buildNodes();drawMap();chestUI();mapBadges();setTimeout(coachMap,500);setTimeout(liveMapEnter,900)}
 function setBg(i,instant){const C=chap(i);if(instant){const f=$(bgFront);f.style.backgroundImage=`url(${C.bg})`;f.style.opacity=1;lifeBees();fxStart();return}
  const back=bgFront==='mbgA'?'mbgB':'mbgA';$(back).style.backgroundImage=`url(${C.bg})`;$(back).style.opacity=1;$(bgFront).style.opacity=0;bgFront=back;lifeBees();fxStart()}
-function renderChap(){const C=chap(mapCh);$('mTitle').innerHTML=`<h2>${C.name}</h2><small>${C.sub}</small>`;$('map').style.setProperty('--rt',$('mTitle').getBoundingClientRect().bottom+10+'px');
+function renderChap(){const C=chap(mapCh);$('mTitle').innerHTML=`<h2>${C.name}</h2><small>${C.sub}</small><svg class="wic" viewBox="0 0 26 26" aria-hidden="true"><g fill="#f4b223" stroke="#fff3d4" stroke-width="1.4" stroke-linejoin="round"><path d="M13 1l5 3v6l-5 3-5-3V4z"/><path d="M7.5 12l5 3v6l-5 3-5-3v-6z"/><path d="M18.5 12l5 3v6l-5 3-5-3v-6z"/></g></svg>`;$('map').style.setProperty('--rt',$('mTitle').getBoundingClientRect().bottom+10+'px');
  let st_=0;for(let n=mapCh*PER+1;n<=mapCh*PER+PER;n++)st_+=save.stars[n]||0;
  const np=PER/ppOf(mapCh);$('chName').innerHTML=`<b>Розділ ${mapCh+1} з ${NCH}${np>1?` · частина ${mapPg+1}/${np}`:''}</b><small>${st_}/${PER*3} ★</small>`;$('chPrev').disabled=mapCh===0&&mapPg===0;$('chNext').disabled=mapCh>=NCH-1&&mapPg>=np-1}
 function goCh(d){let c=mapCh,g=mapPg+d;const np=PER/ppOf(mapCh);
@@ -1041,6 +1077,46 @@ function goCh(d){let c=mapCh,g=mapPg+d;const np=PER/ppOf(mapCh);
  const first=c*PER+g*ppOf(c)+1;if(save.level<first){floatAt(c!==mapCh?'Спершу переможи боса цього розділу':'Спершу пройди попередні рівні',innerWidth/2,innerHeight*0.45);return}
  const chg=c!==mapCh;SND.page();mapCh=c;mapPg=g;if(chg)setBg(c);renderChap();const N=$('nodes');N.style.transition='none';N.style.opacity=0;N.style.transform=`translateY(${d*40}px)`;buildNodes();drawMap();requestAnimationFrame(()=>{N.style.transition='opacity .35s,transform .35s';N.style.opacity=1;N.style.transform=''})}
 $('chPrev').onclick=()=>goCh(-1);$('chNext').onclick=()=>goCh(1);
+/* ===== МАПА СВІТУ: усі 50 розділів однією сотою, знизу догори ===== */
+/* ряди по 6 і 5 сот; стежка йде змійкою, тож сусідні розділи завжди поруч */
+const WPOS=(()=>{const o=[];for(let r=0;o.length<NCH;r++){const n=r%2?5:6;for(let k=0;k<n;k++){const c=r%2?n-1-k:k;o.push([c+(r%2?.5:0),r])}}return o})();
+const chOpen=ch=>save.level>ch*PER;
+let wR=null;
+function openWorld(){
+const W=innerWidth,H=innerHeight,top=78,bot=80,w=Math.min((W-20)/6,(H-top-bot-w0(H))/(8*.75+1)/1.1547,120),h=w*1.1547,mw=w*6,mh=h*.75*8+h,ox=(W-mw)/2,oy=top+w0(H)+(H-top-bot-w0(H)-mh)/2;
+const ctr=WPOS.map(([x,r])=>[ox+(x+.5)*w,oy+mh-h/2-r*h*.75]);wR={w,h,ctr};
+const cur=curCh(),open=NCH-WPOS.filter((_,i)=>!chOpen(i)).length;
+$('wSub').textContent=`відкрито ${open} з ${NCH} · ${totalStars()} ★`;
+/* червоні стібки там, де стежка переходить із соти в соту */
+const seam=ctr.slice(1).map((q,i)=>{const p=ctr[i],m=(a,b,t)=>(a+(b-a)*t).toFixed(1);return`<path d="M${m(p[0],q[0],.27)} ${m(p[1],q[1],.27)}L${m(p[0],q[0],.73)} ${m(p[1],q[1],.73)}" stroke="${chOpen(i+1)?'#c8372d':'#7d9a9c'}"/>`}).join('');
+$('wMap').innerHTML=ctr.map(([x,y],i)=>{const C=chap(i),op=chOpen(i),s=chStars(i),b=C.bgi;
+ return`<button class="wt ${op?s>=PER*3?'full':'':'lock'} ${i===cur?'here':''}" data-c="${i}" aria-label="Розділ ${i+1}. ${C.name}${op?'':', ще закрито'}" style="left:${x-w/2+1}px;top:${y-h/2+1}px;width:${w-2}px;height:${h-2}px;--f:${Math.max(10,w*.19)}px;--p:${b%6*20}% ${Math.floor(b/6)*20}%;animation-delay:${i*9}ms"><i></i><b></b>${op?s?`<span class="ws">${s}★</span>`:'':i&&chOpen(i-1)?'<img class="wl" src="a/s/ico_lock.webp" alt="">':''}<span class="wn">${i+1}</span>${i===cur?`<img class="wb" src="a/bee_b1.webp" alt="">`:''}</button>`}).join('')+`<svg width="${W}" height="${H}" fill="none" stroke-width="${Math.max(3,w*.055)}" stroke-linecap="round" stroke-dasharray="${w*.1} ${w*.1}" style="z-index:3">${seam}</svg>`;
+$('wTip').hidden=true;const hy=oy+mh+14;$('wHint').style.top=hy+'px';$('wHint').hidden=hy+40>H-bot;beeLayer('beesWorld',5)}
+const w0=H=>H>700?26:12; /* місце над верхнім рядом для підказки */
+function wAt(x,y){let b=-1,d=wR.w*.56;wR.ctr.forEach(([a,c],i)=>{const k=Math.hypot(a-x,c-y);if(k<d){d=k;b=i}});return b}
+/* палець на соті показує назву; веди далі — покаже сусідню; відпустив — летимо туди */
+let wHot=-1;
+function wHover(i){if(i===wHot)return;$('wMap').querySelector('.wt.hot')?.classList.remove('hot');wHot=i;const T=$('wTip');if(i<0){T.hidden=true;return}
+ SND.tic();$('wMap').querySelector(`[data-c="${i}"]`).classList.add('hot');const C=chap(i),[x,y]=wR.ctr[i];
+ T.innerHTML=`<b>${C.name}</b><small>${chOpen(i)?`Розділ ${i+1} · рівні ${i*PER+1}–${i*PER+PER} · ${chStars(i)}/${PER*3} ★`:`Розділ ${i+1} · відкриється після рівня ${i*PER}`}</small>`;T.hidden=false;
+ const tw=T.offsetWidth,th=T.offsetHeight,ty=y-wR.h*.72-th;T.style.left=Math.max(8,Math.min(innerWidth-tw-8,x-tw/2))+'px';T.style.top=(ty<70?y+wR.h*.72:ty)+'px'}
+async function wGo(ch){
+ if(!chOpen(ch)){floatAt(`Спершу пройди рівень ${ch*PER}`,innerWidth/2,innerHeight*.45);return}
+ if($('wFly'))return;SND.page();const C=chap(ch),[x,y]=wR.ctr[ch],hex=k=>`polygon(${[[0,-1],[.866,-.5],[.866,.5],[0,1],[-.866,.5],[-.866,-.5]].map(([a,b])=>`${x+a*k}px ${y+b*k}px`).join(',')})`;
+ const im=new Image();im.src=C.bg;await Promise.race([im.decode().catch(()=>{}),sleep(900)]);
+ const f=document.createElement('div');f.id='wFly';f.style.backgroundImage=`url(${C.bg})`;f.style.clipPath=hex(wR.h/2);f.innerHTML=`<h2 class="wood">${C.name}</h2>`;document.body.appendChild(f);void f.offsetWidth;f.style.clipPath=hex(Math.hypot(innerWidth,innerHeight)*1.2);
+ await sleep(850);mapGo=[ch,ch===curCh()?(Math.min(save.level,TOTAL)-1)%PER:0];show('map');f.style.opacity=0;setTimeout(()=>f.remove(),360)}
+{const M=$('wMap').parentElement;let on=false;
+ M.addEventListener('pointerdown',e=>{if(e.target.closest('.whead,.wfoot'))return;on=true;wHover(wAt(e.clientX,e.clientY))});
+ M.addEventListener('pointermove',e=>{if(on||e.pointerType==='mouse'&&!e.target.closest('.whead,.wfoot'))wHover(wAt(e.clientX,e.clientY))});
+ M.addEventListener('pointerup',()=>{if(!on)return;on=false;const i=wHot;wHover(-1);if(i>=0)wGo(i)});
+ M.addEventListener('pointercancel',()=>{on=false;wHover(-1)});
+ M.addEventListener('click',e=>{const b=e.detail===0&&e.target.closest('.wt');if(b)wGo(+b.dataset.c)})} /* клавіатура */
+const toWorld=()=>{SND.page();mapGo=null;show('world')};
+$('mTitle').onclick=$('chName').onclick=toWorld;
+$('wBack').onclick=()=>{mapGo=[mapCh,mapPg*ppOf(mapCh)];show('map')};
+$('wFirst').onclick=()=>wGo(0);$('wCur').onclick=()=>wGo(curCh());
+addEventListener('resize',()=>{if(!$('world').hidden)openWorld()});
 function buildNodes(){
 let h='';const N0=pgFirst();for(let i=0;i<ppOf(mapCh);i++){const n=N0+i,d=levelDef(n),stt=n<save.level?'complete':n===save.level?'current':'locked',img=d.g==='boss'?'boss':stt,s=save.stars[n]||0;
  h+=`<button class="node ${n===save.level?'cur':''}" data-n="${n}" aria-label="Рівень ${n}"><img src="a/node_${img}.webp" alt=""><span class="num">${n}</span>${d.tm||d.g==='ants'?`<img class="bdg" src="a/node_${d.tm?'timer':'ant'}.webp" alt="${d.tm?'на час':'мурашиний'}">`:''}${s?`<span class="st">${'<img src="a/ui_star.webp" alt="">'.repeat(s)}</span>`:''}</button>`}
@@ -1139,7 +1215,7 @@ const zooOf=C=>C.th?.ants?'ant':({snow:'bird',leaves:'hedgehog',petals:'butterfl
 function spr(c,k,fr,x,y,h,dir){const im=zim(k);if(!im.complete||!im.naturalWidth)return;const w=im.naturalWidth/ZOO[k],H=im.naturalHeight,W=h*w/H;c.save();c.translate(x,y);c.scale(dir,1);c.drawImage(im,fr*w,0,w,H,-W/2,-h,W,h);c.restore()}
 addEventListener('resize',()=>{if(!$('map').hidden){drawMap();fxStart()}});
 let drag=null,wheelAcc=0;
-$('map').addEventListener('pointerdown',e=>{if(e.target.closest('.mtop,.mbar,.chsw'))return;drag={y:e.clientY,y0:e.clientY,node:e.target.closest('.node')}});
+$('map').addEventListener('pointerdown',e=>{if(e.target.closest('.mtop,.mbar,.chsw,.mtitle'))return;drag={y:e.clientY,y0:e.clientY,node:e.target.closest('.node')}});
 addEventListener('pointerup',e=>{if(!drag||$('map').hidden){drag=null;return}const d=drag;drag=null;const dy=e.clientY-d.y0;
  if(Math.abs(dy)>60){goCh(dy<0?1:-1);return}
  if(Math.abs(dy)<10&&d.node&&d.node.dataset.sec!=null){const ch=+d.node.dataset.sec;if(!secOpen(ch)){floatAt(`Таємний рівень: збери 30★ у розділі (зараз ${chStars(ch)})`,innerWidth/2,innerHeight*0.45);return}openLevel(1000+ch);return}
@@ -1491,7 +1567,8 @@ const COACH=[
 {id:'hive',when:()=>save.level>=3,el:()=>$('mapHive'),who:'viskunya',t:'Тут наш рідний вулик. Купуй матеріали за мед і відбудовуй його, а в майстерні рви нитки за нагороду.'},
 {id:'star',when:()=>save.level>=4,el:()=>$('mapChest'),who:'lipa',t:'За кожну виконану умову рівня — зірка. Збери зірки, і скриня відкриється з подарунками. Пройдені рівні можна переграти.'},
 {id:'squad',when:()=>save.level>=6,el:()=>$('mapSquad'),who:'zhalka',t:'Загін! Тут прокачуєш бджілок: кожна сота навичок робить їхній буст сильнішим.'},
-{id:'chap',when:()=>save.level>=13,el:()=>$('chNext'),who:'mandrivka',t:'Розділи перемикаються тут. А ще мапу можна гортати пальцем угору й униз.'}];
+{id:'chap',when:()=>save.level>=13,el:()=>$('chNext'),who:'mandrivka',t:'Розділи перемикаються тут. А ще мапу можна гортати пальцем угору й униз.'},
+{id:'world',when:()=>save.level>=14,el:()=>$('mTitle'),who:'mandrivka',t:'Тапни назву — і побачиш увесь світ одразу. Звідти миттю перелетиш у будь-який відкритий розділ.'}];
 async function coachMap(){if($('map').hidden||!$('modal').hidden||!$('talk').hidden||!$('coach').hidden)return;const c=COACH.find(c=>!save.seen['c_'+c.id]&&c.when());if(!c)return;const el=c.el();if(!el)return;save.seen['c_'+c.id]=1;persist();await coach(el,c.t,c.who);setTimeout(coachMap,300)}
 function coach(el,t,who){return new Promise(res=>{const r=el.getBoundingClientRect(),o=$('coach'),h=$('cHole'),pad=8;Object.assign(h.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
  const f=$('cFace');faceBg(f,WHO[who].face);frame(f,4);$('cTxt').textContent=t;const bub=$('cBub'),up=r.top>innerHeight*0.45;bub.style.top=up?'':(r.bottom+22)+'px';bub.style.bottom=up?(innerHeight-r.top+22)+'px':'';
@@ -1866,7 +1943,7 @@ else{const can=save.honey>=25,W=WHO[st.foe];{const lk=live().lose;if(lk.n===st.n
 $('pause').onclick=async()=>{if(busy)return;const v=await modal('<h2>Пауза</h2><p>'+(st.hive!=null?'Майстерня':st.tag||'Рівень '+st.n)+' · '+lim(st.moves,st)+'</p>'+(st.rules?`<ul class="sc">${st.rules.map((r,i)=>`<li class="${i&&!starState(r,false)?'no':''}"><img src="a/ui_star.webp" alt="">${r.t}</li>`).join('')}</ul>`:''),[['Продовжити','',0],['Переграти','soft','again'],...(save.dev?[['DEV: перемога ★★★','alt','dwin'],['DEV: програш','alt','dlose'],['DEV: зарядити бусти','alt','dch']]:[]),['Соти','soft half','skin'],['Як грати','soft half','help'],['На мапу','alt half','map'],['У меню','alt half','menu']]);
 if(v==='again'){if(st.hive!=null)openHiveLevel(st.hive);else openLevel(st.n);return}
 if(v==='dwin'){st.devWin=1;finish(true);return}if(v==='dlose'){st.moves=0;finish(false);return}if(v==='dch'){for(const b of BOOST)if(unlocked(b))st.charge[b.id]=needOf(b);renderBar();ui();return}if(v==='help')await help();if(v==='skin')await skinPicker();if(v==='map')show(st.hive!=null?'work':'map');if(v==='menu')toMenu()};
-function toMenu(){for(const s of['game','map','hive','work','squad','live'])$(s).hidden=true;$('splash').hidden=false;$('splash').classList.remove('hide');applySplash()}
+function toMenu(){for(const s of['game','map','world','hive','work','squad','live'])$(s).hidden=true;$('splash').hidden=false;$('splash').classList.remove('hide');applySplash()}
 
 /* ===== КЕРУВАННЯ ПОЛЕМ ===== */
 function cellAt(x,y){let best=null,bd=1e9;for(const[c,r]of ALL){const d=Math.hypot(cx(c,r)-x,cy(c,r)-y);if(d<bd){bd=d;best=[c,r]}}return bd<S*0.95?best:null}
@@ -2289,14 +2366,15 @@ applySplash();
 purse={h:save.honey,b:bag()};SND.unlock();sndUi();
 window.claude?.hot?.snapshot?.(()=>save);
 window.claude?.hot?.ready?.(d=>{if(d&&d.level){save=Object.assign(save,d);persist()}});
-}
 /* кнопка «Назад» на Android: закриває вікно або повертає на мапу; false — вийти з гри */
 window.__back=()=>{const m=$('modal');if(m&&!m.hidden){const b=$('mBox').querySelector('.btn.alt,.btn:last-child');if(b)b.click();return true}
  if(!$('hRing').hidden){$('hRing').hidden=true;return true}
+ if(!$('world').hidden){$('wBack').click();return true}
  for(const id of['live','work','squad','hive']){if(!$(id).hidden){show(id==='work'?'hive':'map');return true}}
  if(!$('game').hidden){$('pause').click();return true}
  if(!$('map').hidden){toMenu();return true}
  return false};
+}
 </script>
 </body>
 </html>
