@@ -196,10 +196,21 @@ img{-webkit-user-drag:none}
 .pc.line .spi,.pc.bomb .spi,.pc.milk .spi{display:block}
 .pc.line .spi{transform:rotate(var(--a))}
 @keyframes glow{to{filter:drop-shadow(0 0 12px #fff6a0)}}
-.pc .wax{position:absolute;inset:18%;width:64%;height:64%;object-fit:contain;display:none}
-.pc .wax[src*="/ov/"]{inset:4%;width:92%;height:92%;filter:drop-shadow(0 2px 2px #0005)}
+/* закрита сота: кришка ховає фішку повністю, доки її не зламаєш */
+.pc .lid{position:absolute;inset:3.5% 8.5%;display:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--lid) center/170% auto;box-shadow:inset 0 0 0 99px var(--lidc,#0000)}
+.pc.shut .lid{display:block}.pc.shut>img:first-child,.pc.shut .spi{visibility:hidden}
+.pc .wax{position:absolute;inset:3%;width:94%;height:94%;object-fit:contain;display:none;filter:drop-shadow(0 2px 2px #0005)}
 .pc.seal .wax{display:block}
-.pc .film{position:absolute;inset:17%;display:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:radial-gradient(circle at 50% 50%,#fff0 0 18%,#fff6 19% 21%,#fff0 22% 38%,#fff6 39% 41%,#fff0 42%),repeating-conic-gradient(from 0deg,#fff9 0 1.5deg,#fff0 1.5deg 30deg),linear-gradient(#ffffff40,#e8e0d040)}
+.pc[data-k=wax]{--lid:url(a/tex/linen_honey.webp)}
+.pc[data-k=ice]{--lid:linear-gradient(150deg,#f4fcff,#a9dcf5 45%,#e6f7ff 60%,#7fc0e6)}
+.pc[data-k=rock]{--lid:radial-gradient(circle,#6d7489,#343a4c)}.pc[data-k=rock] .wax{inset:-4%;width:108%;height:108%}
+.pc[data-k=moss]{--lid:url(a/tex/felt_green.webp);--lidc:#1d3d0a66}.pc[data-k=moss] .wax{inset:-3%;width:106%;height:106%}
+.pc[data-k=tick]{--lid:url(a/tex/felt_red.webp);--lidc:#2b060c99}
+.pc[data-k=vine]{--lid:url(a/tex/felt_green.webp);--lidc:#10300a80}
+.pc[data-k=cocoon]{--lid:url(a/tex/linen_violet.webp);--lidc:#2a154066}
+.pc.open>img:first-child{animation:opn .45s .12s backwards cubic-bezier(.3,1.6,.6,1)}
+@keyframes opn{from{transform:scale(.2);opacity:0}}
+.pc .film{position:absolute;inset:3.5% 8.5%;display:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:radial-gradient(circle at 50% 50%,#fff0 0 18%,#fff6 19% 21%,#fff0 22% 38%,#fff6 39% 41%,#fff0 42%),repeating-conic-gradient(from 0deg,#fff9 0 1.5deg,#fff0 1.5deg 30deg),linear-gradient(#ffffff40,#e8e0d040)}
 .pc.film .film{display:block}
 .flt{position:fixed;pointer-events:none;font-weight:900;font-size:22px;color:#fff;-webkit-text-stroke:2px var(--stitch);paint-order:stroke fill;animation:up .9s ease-out forwards;z-index:30;white-space:nowrap}
 @keyframes up{to{transform:translateY(-46px);opacity:0}}
@@ -584,12 +595,13 @@ p.demo{font-size:12px;color:var(--muted);background:#0000000d;border-radius:10px
 .sb.on{transform:translateY(-5px) scale(1.06);filter:drop-shadow(0 0 10px #ffd25a) drop-shadow(0 4px 3px #0005)}
 
 .pc .tki{position:absolute;left:14%;top:14%;width:72%;height:72%;object-fit:contain;display:none;animation:tkw 1.6s ease-in-out infinite;filter:drop-shadow(0 3px 2px #0007)}
-.pc.tk .tki{display:block}.pc.tk>img:first-child{filter:brightness(.55) saturate(.5)}
+.pc.tk .tki{display:block}.pc[data-k=vine] .tki,.pc[data-k=cocoon] .tki{left:3%;top:3%;width:94%;height:94%}
 .pc.spawn .tki{animation:tkin .5s,tkw 1.6s .5s ease-in-out infinite}
 @keyframes tkw{50%{transform:rotate(9deg) scale(1.06)}}
 @keyframes tkin{from{transform:scale(0) rotate(-90deg)}}
-.pc .web{position:absolute;inset:6%;display:none;background:url(a/ov/web_dense.webp) center/contain no-repeat}
-.pc.wb .web{display:block}.pc.wb>img:first-child{filter:brightness(.85) sepia(.3)}
+/* павутина й нитки фішку лише тримають: вона грає, тож її має бути добре видно */
+.pc .web{position:absolute;inset:3%;display:none;background:url(a/ov/web_dense.webp) center/contain no-repeat;-webkit-mask:radial-gradient(circle,#0003 24%,#000 42%);mask:radial-gradient(circle,#0003 24%,#000 42%)}
+.pc.wb .web{display:block}
 .pc.saved{opacity:0;transition:opacity .45s}.pc.saved>img:first-child{transform:translateY(45%) scale(.6);transition:transform .45s ease-in}
 .cell.exit::after{content:"▼";position:absolute;left:0;right:0;bottom:-24%;text-align:center;font:900 15px/1 Nunito;color:#ffe48a;text-shadow:0 0 6px #ffb300,0 2px 0 #6b4220;animation:glowp .8s infinite alternate}
 .pc>img[src$="larva.webp"],.pc>img[src$="barrel.webp"],.pc>img[src$="acorn.webp"],.pc>img[src$="queen_egg.webp"]{width:80%;height:80%;filter:drop-shadow(0 0 5px #fff6c0) drop-shadow(0 3px 2px #6b4220aa);animation:lvb 1.4s ease-in-out infinite}
@@ -908,7 +920,24 @@ function genLevel(n,ch=Math.floor((n-1)/PER)){const R=rng(n*7919+13),pick=a=>a[M
  if(TH.ants?[4,7,9].includes(i):ch>4&&i===7&&ch%2){for(const k of['need','seal','thp','lv','tk','rb'])delete b[k];Object.assign(b,{g:'ants',f:'bublyk',atk:dd>.5?3:4,trail:15+Math.floor(R()*3)+Math.round(dd*5),mv:20+Math.round(dd*2)});if(shN(b.sh)<34)b.sh='hexa'}
  else if(ch>4&&i===7){b.tm=1;delete b.atk;const k=['horseshoe','clover','window','gates','bite','ring'].includes(b.sh)?1.45:1;b.mv=Math.max(55,Math.round((b.g==='collect'?15+Object.values(b.need).reduce((a,v)=>a+v,0)*.75:25+b.thp.k*b.thp.th*2.6)*k/5)*5)}
  return b}
-function levelDef(n){if(n>=2000)return liveDef(n);if(n>=1000){const ch=n-1000,b=genLevel(ch*PER+[1,2,3,4,6,7,8][ch%7],ch);if(b.g==='boss'){b.g='hornet';b.sh='star'}b.mv=Math.max(18,b.mv-3);b.wb=(b.wb||0)+2;b.ty=b.ty||6;b.foe=b.f||'hornet';delete b.f;b.n=n;b.ch=ch;b.secret=1;b.th=chap(ch).th||{};return b}
+/* ===== БАЛАНС =====
+   goalK — у скільки разів більша ціль; BAL — для кожного з 600 рівнів [goalK×100, ходи або секунди].
+   Числа пораховано ботом, що зіграв кожен рівень десятки разів: запасу лишається на кілька ходів. */
+const GK={hornet:3,boss:3.5,collect:2.2,threads:2,ticks:2.5,rescue:2.5,larva:2,unseal:1.8,ants:1.4};
+/* рівні поза таблицею (таємні, тижневі, святкові): частка ходів для цілей, що закриваються швидко */
+const GM={ticks:.5,rescue:.5,ants:.55,unseal:.6};
+function goalK(b,k){const top=b.ch>19?6:4;
+ if(b.g==='hornet'||b.g==='boss')b.hp=Math.max(30,Math.round(b.hp*k/10)*10);
+ else if(b.g==='collect')for(const t in b.need)b.need[t]=Math.max(5,Math.round(b.need[t]*k));
+ else if(b.g==='threads'){const T=Math.max(3,b.thp.k*b.thp.th*k);b.thp.k=Math.max(3,Math.min(12,Math.round(Math.sqrt(T*1.7))));b.thp.th=Math.max(1,Math.min(top,Math.round(T/b.thp.k)))}
+ else if(b.g==='ticks'||b.g==='rescue')b.tk=Math.max(3,Math.min(12,Math.round(b.tk*k)));
+ else if(b.g==='larva')b.lv=Math.max(3,Math.min(16,Math.round(b.lv*k)));
+ else if(b.g==='unseal')b.sx=Math.max(0,Math.min(18,Math.round((k-1)*10)));
+ else if(b.g==='ants')b.trail=Math.min(30,Math.round(b.trail*k));
+ return b}
+const BAL=[[160,10],[299,12],[230,14],[768,8],[452,14],[207,14],[278,14],[207,16],[45,17],[220,17],[300,15],[520,20],[224,16],[193,19],[300,15],[523,10],[295,14],[235,15],[660,13],[220,14],[153,15],[432,35],[300,16],[768,25],[300,14],[1400,9],[113,18],[884,10],[220,19],[200,17],[1400,8],[300,11],[1066,13],[1394,6],[348,20],[666,24],[218,16],[261,17],[1400,7],[890,12],[58,18],[327,15],[84,18],[131,17],[776,10],[200,21],[796,30],[437,20],[231,19],[317,18],[1400,7],[319,20],[260,14],[59,19],[160,22],[156,17],[228,19],[1222,9],[196,19],[506,20],[202,20],[326,20],[86,20],[1400,8],[200,17],[501,12],[300,16],[724,9],[1400,7],[1142,17],[1400,6],[449,20],[83,20],[292,22],[359,20],[326,19],[140,18],[908,11],[270,17],[314,30],[193,20],[300,24],[200,16],[463,24],[300,25],[447,25],[1219,18],[1400,11],[635,15],[1218,9],[300,21],[1400,8],[229,18],[1400,9],[846,16],[400,20],[300,23],[189,23],[200,17],[1400,12],[287,19],[1132,11],[300,18],[457,45],[384,18],[1132,13],[369,19],[490,22],[270,22],[220,17],[137,22],[1400,8],[166,22],[1066,11],[248,26],[1201,12],[342,22],[1066,12],[268,22],[535,25],[1211,18],[96,24],[600,16],[1400,10],[832,15],[1400,11],[300,20],[108,70],[423,19],[1400,10],[317,19],[675,34],[512,24],[1400,17],[255,20],[1400,6],[941,11],[370,20],[345,22],[1287,10],[1400,6],[1400,8],[253,20],[545,35],[187,22],[497,25],[646,18],[1400,9],[287,26],[621,16],[300,24],[511,55],[160,24],[1026,12],[346,19],[431,20],[87,22],[364,29],[200,18],[1400,7],[161,26],[1179,11],[300,23],[1400,8],[1400,10],[1400,10],[448,20],[470,35],[300,21],[360,23],[200,21],[1400,9],[203,24],[1400,10],[266,20],[155,65],[428,23],[1082,13],[465,22],[520,32],[544,26],[429,18],[200,18],[1400,6],[239,22],[1014,12],[157,24],[1400,9],[1400,10],[400,18],[1400,7],[596,22],[384,20],[364,26],[326,21],[1400,12],[226,24],[1178,11],[396,23],[298,40],[200,21],[993,27],[200,20],[491,35],[215,21],[1004,25],[165,29],[1400,8],[239,24],[652,18],[1280,15],[1321,9],[1400,8],[300,25],[1022,13],[584,25],[386,23],[220,25],[200,19],[1326,12],[128,25],[1389,11],[119,22],[1400,30],[141,21],[300,25],[1400,5],[337,20],[262,26],[1223,28],[395,18],[1400,12],[200,24],[1400,11],[300,25],[1400,8],[117,26],[1060,21],[359,22],[319,20],[223,26],[371,22],[255,20],[1400,10],[807,16],[543,16],[462,22],[372,65],[308,22],[539,17],[472,18],[405,20],[300,24],[1400,21],[100,28],[1400,10],[200,30],[745,15],[300,19],[424,14],[551,22],[685,26],[152,24],[533,35],[704,23],[220,20],[111,23],[1400,10],[119,25],[618,17],[107,26],[200,60],[1400,9],[122,32],[1400,6],[375,24],[253,23],[1400,15],[200,30],[776,18],[166,25],[925,12],[300,20],[1400,8],[81,20],[801,13],[297,23],[449,31],[81,23],[95,26],[91,25],[1400,12],[101,22],[758,14],[1265,16],[154,80],[1400,10],[300,27],[116,21],[421,20],[1400,21],[253,23],[94,24],[1400,12],[92,22],[430,18],[161,26],[483,15],[126,27],[866,12],[298,23],[387,22],[240,21],[220,26],[271,20],[1400,12],[200,24],[1082,11],[496,24],[220,50],[1400,7],[133,25],[112,22],[524,26],[54,26],[220,24],[154,25],[1400,7],[136,30],[1090,11],[192,22],[986,11],[121,25],[1400,9],[1400,6],[277,20],[300,24],[434,26],[102,23],[1400,12],[103,25],[539,19],[300,20],[220,55],[1400,8],[300,23],[1400,11],[596,31],[178,25],[240,25],[230,23],[1400,11],[188,25],[403,17],[198,21],[140,15],[190,21],[300,21],[1400,8],[388,22],[259,23],[91,22],[165,20],[1400,10],[166,26],[508,17],[904,26],[57,80],[1400,10],[1400,10],[129,26],[401,24],[94,24],[101,24],[77,22],[401,17],[136,26],[1284,10],[88,24],[1400,7],[100,22],[543,14],[200,22],[94,22],[358,23],[78,23],[91,23],[1400,9],[200,21],[655,14],[345,22],[139,60],[255,24],[267,26],[1400,11],[109,32],[72,25],[156,26],[64,25],[1389,11],[67,30],[180,18],[1112,17],[1400,11],[99,30],[539,17],[133,21],[76,25],[82,22],[124,24],[109,22],[1400,10],[86,27],[749,14],[141,22],[290,50],[200,23],[342,18],[1400,7],[445,29],[269,23],[62,22],[85,25],[1400,9],[132,26],[1097,12],[110,24],[752,13],[1400,6],[86,24],[177,21],[83,32],[102,24],[317,22],[200,21],[1400,12],[185,24],[384,20],[133,25],[103,80],[1400,11],[180,23],[227,20],[425,20],[204,24],[253,25],[128,23],[1400,10],[87,20],[1170,12],[300,24],[1400,7],[150,22],[250,27],[133,25],[320,20],[88,29],[120,25],[66,24],[1400,11],[200,19],[1275,11],[233,24],[171,50],[90,24],[964,14],[1400,8],[405,24],[55,26],[928,19],[200,25],[1400,10],[140,22],[1400,10],[123,24],[1075,9],[200,29],[539,18],[1400,9],[209,20],[183,24],[123,25],[115,23],[1400,10],[200,22],[810,14],[82,24],[394,35],[66,22],[512,17],[109,22],[61,34],[199,26],[73,27],[200,24],[1400,11],[124,26],[658,15],[747,22],[1038,10],[1400,11],[300,23],[200,22],[342,24],[224,26],[165,27],[165,20],[910,15],[92,24],[941,12],[300,20],[220,50],[200,24],[1400,10],[1400,7],[386,26],[242,23],[317,21],[152,26],[1400,12],[342,20],[1400,8],[77,22],[1400,9],[200,23],[142,20],[123,24],[287,20],[85,24],[339,21],[200,20],[1400,9],[102,23],[943,12],[95,20],[71,70],[69,23],[119,25],[100,21],[85,28],[205,24],[126,25],[58,24],[1400,8],[121,29],[758,13],[112,20],[1171,10],[1400,9],[749,14],[1400,7],[80,29],[70,23],[339,20],[133,24],[839,17],[115,22],[559,17],[89,21],[126,70],[87,22],[103,23],[200,22],[100,28],[1136,23],[116,25],[121,22],[1400,12],[421,15],[1400,10],[65,20],[397,18],[200,21],[509,13],[37,22],[388,35],[269,22],[1400,23],[152,21],[1400,10],[179,23],[1400,10],[239,25],[317,40],[108,23],[140,22],[102,22],[66,25],[240,21],[311,23],[99,21],[1400,9],[94,28],[1389,11],[126,22],[1400,8],[1400,8],[491,30],[1400,9],[230,20]];
+function levelDef(n){const b=rawLevel(n),B=BAL[n-1];if(b.live==='rm')return b;goalK(b,B?B[0]/100:GK[b.g]);b.mv=B?B[1]:Math.round(b.mv*(b.tm?.75:GM[b.g]||1));return b}
+function rawLevel(n){if(n>=2000)return liveDef(n);if(n>=1000){const ch=n-1000,b=genLevel(ch*PER+[1,2,3,4,6,7,8][ch%7],ch);if(b.g==='boss'){b.g='hornet';b.sh='star'}b.mv=Math.max(18,b.mv-3);b.wb=(b.wb||0)+2;b.ty=b.ty||6;b.foe=b.f||'hornet';delete b.f;b.n=n;b.ch=ch;b.secret=1;b.th=chap(ch).th||{};return b}
 const b=n<=LV.length?JSON.parse(JSON.stringify(LV[n-1])):genLevel(n);b.ty=b.ty||6;b.foe=b.f||'hornet';delete b.f;b.n=n;b.ch=Math.floor((n-1)/PER);b.th=chap(b.ch).th||{};return b}
 
 const TALK={
@@ -985,7 +1014,7 @@ let MASK,ALL,PRES,grid,S,OX=0,OY=0,st,busy=false,sel=null,armed=null;
 const has=(c,r)=>c>=0&&c<COLS&&r>=0&&r<ROWS&&MASK[c][r];
 const nb=(c,r,d)=>{const[x,y,z]=toCube(c,r);const[nc,nr]=toOff(x+d[0],y+d[1],z+d[2]);return has(nc,nr)?[nc,nr]:null};
 const at=(c,r)=>grid[c][r];
-const ok=p=>p&&!p.seal&&!p.tk;
+const ok=p=>p&&!p.seal&&!p.tk; /* відкрита сота */
 const canMove=p=>ok(p)&&!p.th&&!p.wb;
 const mt=p=>ok(p)&&p.t!=='larva';
 const ux=(c,r)=>SQ*(c+0.5*(r&1)),uy=r=>1.5*r;
@@ -1344,12 +1373,12 @@ const HELP=[
 {h:'Кліщі',p:'Кліщ сидить на соті й не пускає її в гру. Збирай фішки поруч — він утече. Якщо за хід не втік жоден кліщ, вони розповзаються далі.',pic:'<img src="a/foe_tick.webp" alt=""><img src="a/foe_tick.webp" alt="">'},
 {h:'Личинки',p:'Личинки падають разом із фішками. Доведи кожну до найнижчої соти стовпчика — ця сота світиться знизу.',pic:'<img src="a/larva.webp" alt=""><img src="a/larva.webp" alt="">'},
 {h:'Перебудова',p:'На деяких рівнях соти посеред гри змінюють форму. Нові соти виростають, зайві зникають — шукай нові ряди.',pic:'<img src="a/base0.webp" alt=""><img src="a/base4.webp" alt="">'},
-{h:'Лід і каміння',p:'Узимку вороги не запечатують соти, а заморожують. Лід тріскає з двох разів, камінь — з трьох. Збирай фішки поруч.',pic:'<img src="a/ov/ice_whole.webp" alt=""><img src="a/ov/rock_whole.webp" alt="">'},
+{h:'Лід і каміння',p:'Узимку вороги не запечатують соти, а заморожують. Лід тріскає з двох разів, камінь — з трьох. Збирай фішки поруч, і закрита сота відкриється.',pic:'<img src="a/ov/ice_whole.webp" alt=""><img src="a/ov/rock_whole.webp" alt="">'},
 {h:'Кокони й лоза',p:'У коконах сплять полонені бджілки: збери ряд поруч — і вони вилетять. Лоза, як і кліщі, розростається щоходу.',pic:'<img src="a/ov/cocoon_trapped.webp" alt=""><img src="a/ov/vine_grown.webp" alt="">'},
 {h:'Рівні на час',p:'Замість ходів — секунди. Годинник рушає після першого ходу й стоїть, поки фішки падають. Кожне комбо додає час.',pic:'<img src="a/timer_half.webp" alt="">'},
 {h:'Мурашина стежка',p:'Збери фішки на кожній темній соті стежки, у будь-якому порядку. Мурахи підуть до прапорця. Рудий Бублик може розкидати шматок, до якого вони ще не дійшли.',pic:'<img src="a/z/ant_carry.webp" alt=""><img src="a/ant_khvat_joy.webp" alt="">'},
 {h:'Таємні рівні',p:'У кожному розділі біля останньої соти росте кущ. Збери 30 зірок у розділі — і за ним відкриється таємний рівень із нагородою.',pic:'<img src="a/node_secret_hidden.webp" alt=""><img src="a/node_secret_open.webp" alt="">'},
-{h:'Віск і шкідники',p:'Вороги запечатують соти воском. Запечатані соти не рухаються. Збирай фішки поруч — віск тріскає.',pic:'<img src="a/sealed.webp" alt=""><img src="a/hornet.webp" alt="" style="transform:scaleX(-1)">'}];
+{h:'Віск і шкідники',p:'Вороги запечатують соти воском. Запечатані соти не рухаються. Що сховано під воском, побачиш, коли його зламаєш: збирай фішки поруч.',pic:'<img src="a/sealed.webp" alt=""><img src="a/hornet.webp" alt="" style="transform:scaleX(-1)">'}];
 async function help(){
 const p=modal(`<h2>Як грати</h2><div class="cards" id="cards">${HELP.map(c=>`<div class="card"><div class="pic">${c.pic}</div><h3>${c.h}</h3><p>${c.p}</p></div>`).join('')}</div><div class="dots" id="dots">${HELP.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`,[['Зрозуміло','',1]]);
 const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scrollLeft/cs.clientWidth);$('dots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',i===j))});
@@ -1509,6 +1538,7 @@ for(const b of BOOST)st.charge[b.id]=unlocked(b)&&hasSk(b,'b2')?Math.floor(needO
 {const C=chap(d.ch),G=$('gbg');G.style.backgroundImage=`url(${d.bgx||(d.secret?(d.ch%2?'a/m/lvl_sky_apiary.webp':'a/m/lvl_wax_maze.webp'):d.g==='boss'?BOSSBG:C.game)})`;}
 armed=null;sel=null;show('game');renderBar();renderGoal();layout();fill();
 if(d.seal)for(const q of ALL)if(SEALS[d.seal](q))setSeal(at(...q),st.sealSkin==='rock'?3:d.ch>0?2:1);
+if(d.sx){const f=ALL.filter(q=>ok(at(...q))&&key(q)!==key(CEN));for(let i=0;i<d.sx&&f.length>14;i++)setSeal(at(...f.splice(rnd(f.length),1)[0]),d.ch>0&&i%2?2:1)}
 st.thHit=new Set();
 if(d.thp){let cells;if(d.thp.center){cells=[CEN];setT(at(...CEN),TYPES[d.thp.token%6])}else{const ring=ALL.filter(q=>dist(q,CEN)===2);const k=Math.min(d.thp.k,ring.length);cells=Array.from({length:k},(_,i)=>ring[Math.floor(i*ring.length/k)])}
  for(const q of cells)if(at(...q))setTh(at(...q),d.thp.th)}
@@ -1539,7 +1569,7 @@ function markExits(){if(!st||st.lvNeed==null)return;for(let c=0;c<COLS;c++){cons
 function pcSize(){return S*SQ*512/448}
 function sizePc(p){p.el.style.width=p.el.style.height=pcSize()+'px'}
 function place(p,c,r){const h=pcSize()/2;p.el.style.transform=`translate(${cx(c,r)-h}px,${cy(c,r)-h}px)`}
-function mk(t){const el=document.createElement('div');el.className='pc';el.style.transition='none';el.innerHTML=`<img src="${tImg(t)}" alt=""><img class="spi" alt=""><img class="wax" src="a/sealed.webp" alt=""><span class="film"></span><img class="lk" alt=""><img class="tki" src="a/foe_tick.webp" alt=""><span class="web"></span>`;$('board').appendChild(el);const p={t,sp:null,ax:0,seal:0,th:0,tk:0,wb:0,el};sizePc(p);return p}
+function mk(t){const el=document.createElement('div');el.className='pc';el.style.transition='none';el.innerHTML=`<img src="${tImg(t)}" alt=""><img class="spi" alt=""><span class="lid"></span><img class="wax" src="a/sealed.webp" alt=""><span class="film"></span><img class="lk" alt=""><img class="tki" src="a/foe_tick.webp" alt=""><span class="web"></span>`;$('board').appendChild(el);const p={t,sp:null,ax:0,seal:0,th:0,tk:0,wb:0,el};sizePc(p);return p}
 const DROPN={larva:['личинок','Личинка в яслах!','личинки в ясла','a/larva.webp','личинок'],barrel:['бочечок меду','Бочечка в коморі!','бочечки в комору','a/ov/barrel.webp','бочечки меду'],acorn:['жолудів','Жолудь у коморі!','жолуді в комору','a/ov/acorn.webp','жолуді'],queen_egg:['яєць Королеви','Яйце в теплі!','яйця в тепло','a/ov/queen_egg.webp','яйця Королеви']};
 const dropK=()=>(st&&st.drop)||'larva',tImg=t=>t==='larva'?DROPN[dropK()][3]:`a/${t}.webp`;
 const FXN={wax:3,ice:4,rock:3,web:3,smoke:3,honey:4};let fxLive=0;
@@ -1550,11 +1580,13 @@ function setT(p,t){p.t=t;p.el.querySelector('img').src=tImg(t)}
 function setSp(p,sp,ax=0){if(!p)return;p.sp=sp;p.ax=ax;p.el.classList.remove('line','bomb','milk');if(sp){p.el.classList.add(sp);p.el.querySelector('.spi').src=SPIMG[sp]}p.el.style.setProperty('--a',AXANG[ax])}
 function setTh(p,n){if(!p)return;p.th=n;p.el.classList.toggle('th',n>0);if(n)p.el.querySelector('.lk').src=n>4?`a/ov/lock${n}.webp`:`a/lock${n}.webp`}
 const TKI={tick:'a/foe_tick.webp',vine:'a/ov/vine_grown.webp',cocoon:'a/ov/cocoon_trapped.webp'};
-function setTk(p,v){if(!p)return;const was=p.tk;p.tk=v;p.el.classList.toggle('tk',!!v);if(v)p.el.querySelector('.tki').src=TKI[st?.tkSkin||'tick'];else if(was&&st)fx(st.tkSkin==='cocoon'?'free':st.tkSkin==='vine'?'smoke':'smoke',p.el)}
+/* data-k — чим закрита сота; після останнього шару фішка вистрибує назовні */
+function shut(p){const k=p.seal?p.sk:p.tk?st?.tkSkin||'tick':'',was=p.el.classList.contains('shut');p.el.classList.toggle('shut',!!k);if(k)p.el.dataset.k=k;else delete p.el.dataset.k;p.el.classList.toggle('open',was&&!k)}
+function setTk(p,v){if(!p)return;const was=p.tk;p.tk=v;p.el.classList.toggle('tk',!!v);shut(p);if(v)p.el.querySelector('.tki').src=TKI[st?.tkSkin||'tick'];else if(was&&st)fx(st.tkSkin==='cocoon'?'free':st.tkSkin==='vine'?'smoke':'smoke',p.el)}
 function setWb(p,v){if(!p)return;p.wb=v;p.el.classList.toggle('wb',!!v)}
 const SEALI={wax:v=>'a/sealed.webp',ice:v=>v>1?'a/ov/ice_whole.webp':'a/ov/ice_cracked.webp',rock:v=>['','a/ov/rock_split.webp','a/ov/rock_cracked.webp','a/ov/rock_whole.webp'][Math.min(3,v)],moss:v=>'a/ov/moss.webp'};
 const sealIcon=sk=>SEALI[sk||'wax'](3);
-function setSeal(p,v,sk){if(!p)return;const old=p.seal|0;p.seal=v;if(v>0)p.sk=sk||p.sk||st?.sealSkin||'wax';const K=p.sk||'wax';p.el.classList.toggle('seal',v>0);p.el.classList.toggle('film',v>1&&K==='wax');if(v>0)p.el.querySelector('.wax').src=SEALI[K](v);if(v<old&&st&&st.n!=null)fx(K==='ice'?'ice':K==='rock'?'rock':K==='moss'?'smoke':'wax',p.el);if(!v)p.sk=null}
+function setSeal(p,v,sk){if(!p)return;const old=p.seal|0;p.seal=v;if(v>0)p.sk=sk||p.sk||st?.sealSkin||'wax';const K=p.sk||'wax';p.el.classList.toggle('seal',v>0);p.el.classList.toggle('film',v>1&&K==='wax');if(v>0)p.el.querySelector('.wax').src=SEALI[K](v);if(v<old&&st&&st.n!=null)fx(K==='ice'?'ice':K==='rock'?'rock':K==='moss'?'smoke':'wax',p.el);if(!v)p.sk=null;shut(p)}
 function settle(){$('board').offsetWidth;$('board').querySelectorAll('.pc').forEach(e=>e.style.transition='')}
 
 /* ----- пошук збігів ----- */
@@ -1578,7 +1610,7 @@ if(!silent)SND.shuffle();if(!silent)toast('Ходів немає — перем�
 /* ----- ефекти ----- */
 const lineCells=(q,ax)=>{const out=[q];for(const s of[1,-1]){let p=q;const d=AXES[ax].map(v=>v*s);while(p=nb(p[0],p[1],d))out.push(p)}return out};
 const radCells=(q,R)=>ALL.filter(x=>dist(x,q)<=R);
-const typeCells=t=>ALL.filter(x=>at(...x)&&at(...x).t===t);
+const typeCells=t=>ALL.filter(x=>ok(at(...x))&&at(...x).t===t);
 function flashCells(list){for(const q of list){const e=$(`c${q[0]}_${q[1]}`);if(e){e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),380)}}}
 async function blast(list,keep=new Map(),combo=1){
 const set=new Map();for(const q of list)set.set(key(q),q);
@@ -1592,9 +1624,13 @@ for(const[k,q]of[...set])if(at(...q)?.t==='larva')set.delete(k);
 let broke=0;for(const[k,q]of[...set]){const p=at(...q);if(p&&p.th){set.delete(k);if(!st.thHit.has(k)){st.thHit.add(k);setTh(p,p.th-1);broke++;p.el.classList.remove('hit');void p.el.offsetWidth;p.el.classList.add('hit')}}}
 if(broke){SND.thread();floatTxt(broke>1?`-${broke} нитки`:'-1 нитка',$('wrap'));liveOn('thread',{n:broke})}
 let unseal=0,n=0;const got={};
-const touched=new Set(),kd=new Set();for(const q of set.values())for(const d of DIRS){const m=nb(q[0],q[1],d);if(m&&!set.has(key(m))&&!touched.has(key(m))){const p=at(...m);if(p&&(p.seal||p.tk||p.wb)){touched.add(key(m));if(p.seal){kd.add(st.sealSkin);setSeal(p,p.seal-1);unseal++}else if(p.tk){kd.add(st.tkSkin);setTk(p,0);st.tkGone++;unseal++}else{kd.add('web');setWb(p,0);fx('web',p.el)}}}}
+const touched=new Set(),kd=new Set();
+/* удар по закритій соті знімає один шар, а не забирає сховану фішку */
+for(const[k,q]of[...set]){const p=at(...q);if(!p||ok(p))continue;set.delete(k);touched.add(k);crack(p)}
+function crack(p){unseal++;if(p.seal){kd.add(p.sk);setSeal(p,p.seal-1)}else{kd.add(st.tkSkin);setTk(p,0);st.tkGone++}}
+for(const q of set.values())for(const d of DIRS){const m=nb(q[0],q[1],d);if(m&&!set.has(key(m))&&!touched.has(key(m))){const p=at(...m);if(p&&(!ok(p)||p.wb)){touched.add(key(m));if(!ok(p))crack(p);else{kd.add('web');setWb(p,0);fx('web',p.el)}}}}
 if(st.path){for(const q of set.values())lay(q);for(const x of keep.values())lay(x.q)}
-for(const q of set.values()){const p=at(...q);if(!p)continue;n++;if(p.seal){kd.add(st.sealSkin);unseal++}if(p.tk){kd.add(st.tkSkin);st.tkGone++;unseal++}got[p.t]=(got[p.t]||0)+1;p.el.classList.add('pop')}
+for(const q of set.values()){const p=at(...q);if(!p)continue;n++;got[p.t]=(got[p.t]||0)+1;p.el.classList.add('pop')}
 for(const{q,sp,ax}of keep.values())setSp(at(...q),sp,ax);st.spMade+=keep.size;
 if(keep.size&&rnd(2))react('special');
 SND.match(combo,n);if(keep.size)setTimeout(SND.special,120);[...kd].slice(0,2).forEach((k,i)=>setTimeout(()=>SND.brk(k),60+i*90));
@@ -1648,7 +1684,7 @@ if(s==='line+line')return{cells:[0,1,2].flatMap(ax=>lineCells(b,ax)),txt:'Сон
 if(s==='bomb+line')return{cells:[0,1,2].flatMap(ax=>[...lineCells(a,ax),...lineCells(b,ax)]),txt:'Медовий шторм!'};
 return{cells:radCells(b,3),txt:'Велика бомба!'}}
 async function doSwap(a,b){
-if(busy)return;const pa=at(...a),pb=at(...b);if(!canMove(pa)||!canMove(pb)){if(pa?.th||pb?.th)toast('Зашиту соту не зрушити — склади ряд через неї','viskunya');else if(pa?.wb||pb?.wb)toast('Павутина тримає фішку — склади ряд поруч','viskunya');else if(pa?.tk||pb?.tk)toast('Кліща не зрушиш — збирай фішки поруч із ним','propoliska');return}busy=true;clearHint();
+if(busy)return;const pa=at(...a),pb=at(...b);if(!canMove(pa)||!canMove(pb)){if(pa?.th||pb?.th)toast('Зашиту соту не зрушити — склади ряд через неї','viskunya');else if(pa?.wb||pb?.wb)toast('Павутина тримає фішку — склади ряд поруч','viskunya');else if(pa?.tk&&st.tkSkin==='tick'||pb?.tk&&st.tkSkin==='tick')toast('Кліща не зрушиш — збирай фішки поруч із ним','propoliska');else if(pa&&!ok(pa)||pb&&!ok(pb))toast('Сота закрита: склади ряд поруч, і вона відкриється','viskunya');return}busy=true;clearHint();
 SND.swap();swapIn(a,b);place(at(...a),...a);place(at(...b),...b);await sleep(200);
 const A=at(...a),B=at(...b);
 if(A.sp&&B.sp||A.sp==='milk'||B.sp==='milk'){useMove();let cells,txt;
@@ -1755,7 +1791,7 @@ const pickCells=()=>{let cells;
  if(b.id==='sting'){const rows=near(q[1],[...new Set(ALL.map(x=>x[1]))],A('a3')?3:A('a1')?2:1);cells=ALL.filter(x=>rows.includes(x[1]))}
  if(b.id==='wave'){const cols=near(q[0],[...new Set(ALL.map(x=>x[0]))],A('a2')?3:A('a1')?2:1);cells=ALL.filter(x=>cols.includes(x[0]))}
  if(b.id==='cross')cells=[...lineCells(q,1),...lineCells(q,2),...(A('a1')?lineCells(q,0):[])];
- if(b.id==='cure'){const t0=at(...q)?.t,ts=[t0];if(A('a1')){const o=[...new Set(ALL.map(x=>at(...x)?.t).filter(t=>t&&t!==t0&&t!=='larva'))];if(o.length)ts.push(o[rnd(o.length)])}cells=ALL.filter(x=>ts.includes(at(...x)?.t))}
+ if(b.id==='cure'){const t0=at(...q)?.t,ts=[t0];if(A('a1')){const o=[...new Set(ALL.map(x=>at(...x)?.t).filter(t=>t&&t!==t0&&t!=='larva'))];if(o.length)ts.push(o[rnd(o.length)])}cells=ts.flatMap(typeCells)}
  if(b.id==='swarm'){const pool=ALL.filter(x=>at(...x));pool.sort((x,y)=>((at(...y).seal|0)+(at(...y).th|0)+(at(...y).tk|0)-(at(...x).seal|0)-(at(...x).th|0)-(at(...x).tk|0))||Math.random()-0.5);cells=pool.slice(0,A('a1')?11:8)}
  return cells};
 const shots=b.id==='swarm'&&A('a3')?2:1;
@@ -2035,14 +2071,14 @@ const EVN=12;
 /* --- тижневий виклик і реванш --- */
 const WMOD=[{n:'Тиждень ниток',g:'threads',d:'на кожному рівні — нитки'},{n:'Крижаний тиждень',g:'unseal',th:{seal:'ice'},d:'розтоплюй лід'},{n:'Тиждень кліщів',g:'ticks',d:'проганяй кліщів'},{n:'Збиральний тиждень',g:'collect',d:'збирай фішки за списком'},{n:'Кам\'яний тиждень',g:'unseal',th:{seal:'rock'},d:'розбивай каміння'},{n:'Тиждень малечі',g:'larva',d:'доводь личинок донизу'}];
 function liveDef(n){const L=live();
- if(n>=2000&&n<3000){const st_=evState();if(!st_)return levelDef(Math.min(save.level,TOTAL));const E=st_.E,i=n-2000,base=Math.max(1,Math.min(curCh(),20)),R=rng(n+E.key.length*977);
+ if(n>=2000&&n<3000){const st_=evState();if(!st_)return rawLevel(Math.min(save.level,TOTAL));const E=st_.E,i=n-2000,base=Math.max(1,Math.min(curCh(),20)),R=rng(n+E.key.length*977);
   let b=null;for(let t=0;t<40;t++){b=genLevel(base*PER+1+Math.floor(R()*10),base);if(i===EVN-1?b.g==='boss'||b.g==='hornet':b.g!=='boss')break}
   if(i===EVN-1&&b.g!=='boss'){b.g='hornet';b.hp=(b.hp||300)+80}b.ty=b.ty||6;b.foe=b.f||'hornet';delete b.f;b.n=n;b.ch=E.mi-1<0?0:E.mi-1;b.th=chap(b.ch).th||{};b.live='ev';b.tag=`${E.n} · ${i+1}`;b.bgx=E.bg.replace('/map_','/lvl_');return b}
  if(n>=3000&&n<4000){const M=WMOD[WEEK()%WMOD.length],i=n-3000,base=Math.max(1,Math.min(curCh()+1,40)),R=rng(WEEK()*53+i);
   let b=null;for(let t=0;t<80;t++){const c=base*PER+1+Math.floor(R()*10);b=genLevel(c,base);if(b.g===M.g)break}
   b.g=M.g;if(M.g==='threads'&&!b.thp)b.thp={k:4,th:3};if(M.g==='unseal'&&!b.seal)b.seal='scatter';if(M.g==='ticks'&&!b.tk)b.tk=4;if(M.g==='larva'&&!b.lv)b.lv=5;if(M.g==='collect'&&!b.need)b.need={nectar:24,water:22};
   b.ty=b.ty||6;b.foe=b.f||'hornet';delete b.f;b.n=n;b.ch=base;b.th={...(chap(base).th||{}),...(M.th||{})};b.live='wk';b.tag=`${M.n} · ${i+1}/5`;return b}
- if(n>=4000){const ch=n-4000,b=levelDef(ch*PER+PER);b.hp=Math.round(b.hp*1.3);b.atk=Math.max(2,(b.atk||3)-1);b.n=n;b.live='rm';b.tag='Реванш · '+(WHO[b.foe]?.n||'бос');return b}}
+ if(n>=4000){const ch=n-4000,b=levelDef(ch*PER+PER);b.hp=Math.round(b.hp*1.3);b.mv+=5;b.atk=Math.max(2,(b.atk||3)-1);b.n=n;b.live='rm';b.tag='Реванш · '+(WHO[b.foe]?.n||'бос');return b}}
 const rmCh=()=>{const c=Math.floor((Math.min(save.level,TOTAL+1)-1)/PER)-1;return c>=0?c:-1};
 /* --- медовий пропуск --- */
 const PASS0=Date.UTC(2026,11,1)/864e5,PSTEP=100,PN=30;
