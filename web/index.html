@@ -1088,7 +1088,7 @@ const ctr=WPOS.map(([x,r])=>[ox+(x+.5)*w,oy+mh-h/2-r*h*.75]);wR={w,h,ctr};
 const cur=curCh(),open=NCH-WPOS.filter((_,i)=>!chOpen(i)).length;
 $('wSub').textContent=`відкрито ${open} з ${NCH} · ${totalStars()} ★`;
 /* червоні стібки там, де стежка переходить із соти в соту */
-const seam=ctr.slice(1).map((q,i)=>{const p=ctr[i],m=(a,b,t)=>(a+(b-a)*t).toFixed(1);return`<path d="M${m(p[0],q[0],.27)} ${m(p[1],q[1],.27)}L${m(p[0],q[0],.73)} ${m(p[1],q[1],.73)}" stroke="${chOpen(i+1)?'#c8372d':'#7d9a9c'}"/>`}).join('');
+const seam=ctr.slice(1).map((q,i)=>{const p=ctr[i],k=p[1]===q[1]?.27:.4,m=(a,b,t)=>(a+(b-a)*t).toFixed(1);return`<path d="M${m(p[0],q[0],k)} ${m(p[1],q[1],k)}L${m(p[0],q[0],1-k)} ${m(p[1],q[1],1-k)}" stroke="${chOpen(i+1)?'#c8372d':'#7d9a9c'}"/>`}).join('');
 $('wMap').innerHTML=ctr.map(([x,y],i)=>{const C=chap(i),op=chOpen(i),s=chStars(i),b=C.bgi;
  return`<button class="wt ${op?s>=PER*3?'full':'':'lock'} ${i===cur?'here':''}" data-c="${i}" aria-label="Розділ ${i+1}. ${C.name}${op?'':', ще закрито'}" style="left:${x-w/2+1}px;top:${y-h/2+1}px;width:${w-2}px;height:${h-2}px;--f:${Math.max(10,w*.19)}px;--p:${b%6*20}% ${Math.floor(b/6)*20}%;animation-delay:${i*9}ms"><i></i><b></b>${op?s?`<span class="ws">${s}★</span>`:'':i&&chOpen(i-1)?'<img class="wl" src="a/s/ico_lock.webp" alt="">':''}<span class="wn">${i+1}</span>${i===cur?`<img class="wb" src="a/bee_b1.webp" alt="">`:''}</button>`}).join('')+`<svg width="${W}" height="${H}" fill="none" stroke-width="${Math.max(3,w*.055)}" stroke-linecap="round" stroke-dasharray="${w*.1} ${w*.1}" style="z-index:3">${seam}</svg>`;
 $('wTip').hidden=true;const hy=oy+mh+14;$('wHint').style.top=hy+'px';$('wHint').hidden=hy+40>H-bot;beeLayer('beesWorld',5)}
