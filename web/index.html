@@ -213,7 +213,7 @@ img{-webkit-user-drag:none}
 .cell{position:absolute;background:center/100% 100% no-repeat;transition:filter .15s}
 .cell.hl{filter:brightness(1.3) saturate(1.2)}
 #board{filter:drop-shadow(0 10px 12px #4a260077)}
-.pc{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;transition:transform .2s ease-in,opacity .2s;will-change:transform;pointer-events:none}
+.pc{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;transition:transform var(--ft,.2s) ease-in,opacity .2s;will-change:transform;pointer-events:none}
 .pc>img:first-child{width:64%;height:64%;object-fit:contain;filter:drop-shadow(0 3px 2px #6b422066);transition:transform .2s}
 .pc .lk{position:absolute;inset:0;width:100%;height:100%;display:none;filter:drop-shadow(0 2px 2px #0005)}
 .pc.th .lk{display:block}
@@ -1571,7 +1571,7 @@ const p=modal(`<h2>Як грати</h2><div class="cards" id="cards">${HELP.map(
 const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scrollLeft/cs.clientWidth);$('dots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',i===j))});
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
-const VER='0.21';
+const VER='0.21.1';
 async function settings(){
 let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія ${VER}</small>
 <div class="stiles">${tile('skin','honey',`<img src="a/base${save.skin||0}.webp" alt="">`,'Соти')}${tile('splash','blue','<span class="thumb" style="background-image:url(a/spl_dew.webp)"></span>','Заставка й пора')}${tile('dlg','red','<span class="face" style="background-image:url(a/faces/lipa.webp)"></span>','Діалоги')}${tile('mus','teal',`<span class="nt">${NOTE}</span>`,'Музика і звуки')}${tile('help','green','<img src="a/pollen.webp" alt="">','Як грати')}${tile('boost','violet','<img src="a/b_sting.webp" alt="">','Бусти')}${tile('prog','blue','<img src="a/chest.webp" alt="">','Мій поступ')}${tile('upd','honey','<img src="a/bee_b1.webp" alt="">','Оновлення')}${tile('mat','brown','<img src="a/base0.webp" alt="">','Плашки')}</div>
@@ -1861,13 +1861,15 @@ for(const{q,sp,ax}of keep.values())setSp(at(...q),sp,ax);st.spMade+=keep.size;
 if(keep.size&&rnd(2))react('special');
 SND.match(combo,n);if(keep.size)setTimeout(SND.special,120);[...kd].slice(0,2).forEach((k,i)=>setTimeout(()=>SND.brk(k),60+i*90));
 gains(got,n,unseal,combo);
-await sleep(200);
+await sleep(200*pace());
 for(const q of set.values()){const p=at(...q);if(p){p.el.remove();grid[q[0]][q[1]]=null}}
 await gravity()}
-async function gravity(){
+/* довгий ланцюг комбо прискорюється, щоб поле не здавалося завислим */
+const pace=()=>st.cmb>5?.4:st.cmb>2?.7:1;
+async function gravity(){$('wrap').style.setProperty('--ft',.2*pace()+'s');
 for(let c=0;c<COLS;c++){const P=PRES[c];if(!P.length)continue;const ps=[];for(let i=P.length-1;i>=0;i--){const p=at(c,P[i]);if(p)ps.push(p)}
  let i=P.length-1;for(const p of ps)grid[c][P[i--]]=p;let k=0;for(;i>=0;i--){const p=mk(spawnT());place(p,c,P[0]-1-k++);grid[c][P[i]]=p}}
-settle();await sleep(16);for(const q of ALL)place(at(...q),...q);await sleep(230);if(st.lvNeed!=null)await larvaOut()}
+settle();await sleep(16);for(const q of ALL)place(at(...q),...q);await sleep(230*pace());if(st.lvNeed!=null)await larvaOut()}
 const lvOnBoard=()=>ALL.filter(q=>at(...q)?.t==='larva').length;
 function spawnT(){if(st.lvQ>0){const n=lvOnBoard();if(n===0||n<st.lvOn&&rnd(3)===0){st.lvQ--;return'larva'}}return rt()}
 async function larvaOut(){let got=0;
@@ -1926,7 +1928,7 @@ const[A,B,C]=t,rot=()=>{const pa=at(...A);grid[A[0]][A[1]]=at(...C);grid[C[0]][C
 flashCells(t);rot();for(const x of t)place(at(...x),...x);await sleep(220);
 if(!findRuns().length){rot();rot();for(const x of t)place(at(...x),...x);await sleep(220);busy=false;armHint();return}
 useMove();await cascade(t);afterMove()}
-function useMove(){st.on=1;st.cmb=0;if(!st.tm)st.moves--;if(!st.tm&&st.moves===3){SND.low();toast('Лишилося три ходи. Подумай гарненько!')}st.thHit=new Set();st.tkGone0=st.tkGone;ui()}
+function useMove(){st.on=1;st.cmb=0;$('wrap').style.removeProperty('--ft');if(!st.tm)st.moves--;if(!st.tm&&st.moves===3){SND.low();toast('Лишилося три ходи. Подумай гарненько!')}st.thHit=new Set();st.tkGone0=st.tkGone;ui()}
 /* годинник іде, лише коли гравець думає: під час анімацій, вікон і діалогів він стоїть */
 let tkT=0,tkA=0;
 setInterval(()=>{const t=performance.now(),dt=Math.min(300,t-tkT);tkT=t;const go=!!(st&&st.tm&&st.on&&!busy&&!document.hidden&&!$('game').hidden&&$('modal').hidden&&$('talk').hidden&&$('coach').hidden);$('tmImg').classList.toggle('go',go);if(!go)return;
