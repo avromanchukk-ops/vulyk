@@ -1457,7 +1457,7 @@ const p=modal(`<h2>Як грати</h2><div class="cards" id="cards">${HELP.map(
 const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scrollLeft/cs.clientWidth);$('dots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',i===j))});
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
-const VER='0.20';
+const VER='0.20.1';
 async function settings(){
 let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія ${VER}</small>
 <div class="stiles">${tile('skin','honey',`<img src="a/base${save.skin||0}.webp" alt="">`,'Соти')}${tile('splash','blue','<span class="thumb" style="background-image:url(a/spl_dew.webp)"></span>','Заставка й пора')}${tile('dlg','red','<span class="face" style="background-image:url(a/faces/lipa.webp)"></span>','Діалоги')}${tile('mus','teal',`<span class="nt">${NOTE}</span>`,'Музика і звуки')}${tile('help','green','<img src="a/pollen.webp" alt="">','Як грати')}${tile('boost','violet','<img src="a/b_sting.webp" alt="">','Бусти')}${tile('prog','blue','<img src="a/chest.webp" alt="">','Мій поступ')}${tile('upd','honey','<img src="a/bee_b1.webp" alt="">','Оновлення')}${tile('menu','brown','<span class="face" style="background-image:url(a/faces/mandrivka.webp)"></span>','Вийти в меню')}</div>
@@ -1483,14 +1483,18 @@ async function takeSave(t){let r;try{r=readSave(t)}catch(e){await modal('<h2>Н�
  const y=await modal(`<h2>Завантажити поступ?</h2><p>Збережено ${isNaN(r.date)?'раніше':r.date.toLocaleDateString('uk')}</p><p class="pocket mrow"><b>З файлу</b><br>${saveSum(r.s)}</p><p class="pocket mrow"><b>Зараз у грі</b><br>${saveSum(save)}</p><p>Поступ із файлу замінить теперішній.</p>`,[['Завантажити','',1],['Лишити як є','alt',0]]);
  if(!y)return;save=r.s;persist();try{if(localStorage.getItem('vulyk2'))return location.reload()}catch(e){}openMap()}
 const pickSave=()=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain,application/octet-stream';i.oncancel=()=>res();i.onchange=async()=>{const f=i.files[0];if(f)await takeSave(f.size<2e6?await f.text():'');res()};i.click()});
-async function shareSave(){if(APP)return APP.share(saveName(),packSave());const f=new File([packSave()],saveName(),{type:'application/json'});try{await navigator.share({files:[f],title:'Поступ у грі «Вулик»'})}catch(e){}}
-function fileSave(){if(APP)return APP.saveFile(saveName(),packSave());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([packSave()],{type:'application/json'}));a.download=saveName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function shareSave(){if(APP)return APP.share(saveName(),packSave());const f=new File([packSave()],saveName(),{type:'application/json'});try{await navigator.share({files:[f],title:'Поступ у грі «Вулик»'})}catch(e){if(e.name!=='AbortError')await codeSave()}}
+/* сторінка в Claude зберігає файли лише через його власне вікно; де воно недоступне — переносимо кодом */
+const DL=window.claude?.use?.('downloads');
+async function fileSave(){if(APP)return APP.saveFile(saveName(),packSave());
+ if(DL){const d=await Promise.race([DL,sleep(4000)]);if(!d)return codeSave();try{await d.save({filename:saveName(),data:packSave()});floatAt('Поступ збережено',innerWidth/2,innerHeight*.4)}catch(e){if(e.code!=='declined')await codeSave()}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([packSave()],{type:'application/json'}));a.download=saveName();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 async function codeSave(){const v=await new Promise(res=>{modal('<h2>Поступ кодом</h2><p>Скопіюй код і надішли собі. Або встав код з іншого пристрою.</p><textarea id="svCode" class="pocket" rows="5" spellcheck="false" aria-label="Код поступу"></textarea>',[['Скопіювати','soft','copy'],['Завантажити з коду','','load'],['Назад','alt',0]]).then(v=>res([v,$('svCode').value]));$('svCode').value=packSave()});
  if(v[0]==='copy'){let ok=true;try{await navigator.clipboard.writeText(packSave())}catch(e){ok=false}floatAt(ok?'Код скопійовано':'Виділи код і скопіюй вручну',innerWidth/2,innerHeight*.4);if(!ok)return codeSave()}
  if(v[0]==='load')await takeSave(v[1])}
 async function progress(){const can=APP||navigator.canShare?.({files:[new File(['{}'],'a.json',{type:'application/json'})]});
  const v=await modal(`<h2>Мій поступ</h2><p class="pocket mrow"><b>Зараз у грі</b><br>${saveSum(save)}</p><p>Збережи файл, щоб не втратити гру або перенести її на інший телефон.</p>`,[...(OLDAPP?[]:[['Зберегти у файл','','file'],['Завантажити з файлу','soft','load']]),...(can?[['Поділитися','soft half','share']]:[]),[can?'Кодом':'Перенести кодом','soft'+(can?' half':''),'code'],['Почати спочатку','alt half','reset'],['Назад','alt half',0]]);
- if(v==='file')fileSave();if(v==='share')await shareSave();if(v==='load')await pickSave();if(v==='code')await codeSave();
+ if(v==='file')await fileSave();if(v==='share')await shareSave();if(v==='load')await pickSave();if(v==='code')await codeSave();
  if(v==='reset'&&await modal('<h2>Почати спочатку?</h2><p>Рівні, зірки й мед почнуться з нуля. Повернути їх можна буде лише зі збереженого файлу.</p>',[['Так, почати','alt',1],['Ні','',0]])){save={level:1,honey:0,stars:{},help:false,seen:{},inv:{bomb:1,line:1,moves:1},daily:'',skin:0,chest:0,dev:false,hive:{stage:0,mats:{},done:{}}};persist();openMap()}}
 
 /* ===== ОНОВЛЕННЯ ПО ПОВІТРЮ =====
