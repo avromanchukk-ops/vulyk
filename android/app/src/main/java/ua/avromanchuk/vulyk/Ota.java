@@ -1,10 +1,7 @@
 package ua.avromanchuk.vulyk;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.webkit.WebView;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -14,6 +11,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONObject;
 
 /**
@@ -25,10 +23,23 @@ final class Ota {
     static File webDir(Context c) { return new File(c.getFilesDir(), "ota/web"); }
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("ota", Context.MODE_PRIVATE); }
 
-    static void checkInBackground(Activity a, Runnable onUpdated) {
+    interface Done { void result(String state); }
+    private static final AtomicBoolean busy = new AtomicBoolean();
+
+    /** Новий APK несе свіжіші файли, ніж старе оновлення по повітрю: прибираємо старе, щоб воно їх не заступало. */
+    static void dropStale(Context c) {
+        SharedPreferences p = prefs(c);
+        if (p.getInt("apk", 0) == BuildConfig.VERSION_CODE) return;
+        deleteTree(new File(c.getFilesDir(), "ota"));
+        p.edit().clear().putInt("apk", BuildConfig.VERSION_CODE).apply();
+    }
+
+    static void checkInBackground(Context a, Done done) {
         final String base = BuildConfig.OTA_BASE;
-        if (base == null || base.isEmpty()) return;
+        if (base == null || base.isEmpty()) { done.result("none"); return; }
+        if (!busy.compareAndSet(false, true)) return;   // уже шукаємо: відповідь прийде з першого пошуку
         new Thread(() -> {
+            String state = "none";
             try {
                 JSONObject remote = new JSONObject(get(base + "manifest.json"));
                 int ver = remote.getInt("version");
@@ -53,21 +64,14 @@ final class Ota {
                 File web = webDir(a);
                 moveTree(tmp, web);
                 p.edit().putInt("version", ver).putString("files", files.toString()).apply();
-                if (changed > 0) onUpdated.run();
-            } catch (Exception ignored) {
-                // немає мережі чи сервер недоступний — граємо в те, що є
+                if (changed > 0) state = "ready";
+            } catch (Exception e) {
+                state = "error";   // немає мережі чи сервер недоступний — граємо в те, що є
+            } finally {
+                busy.set(false);
+                done.result(state);
             }
         }).start();
-    }
-
-    static void offerReload(Activity a, WebView web) {
-        if (a.isFinishing()) return;
-        new AlertDialog.Builder(a)
-                .setTitle("Оновлення гри")
-                .setMessage("Завантажено нову версію «Вулика». Перезапустити зараз? Прогрес збережеться.")
-                .setPositiveButton("Так", (d, w) -> web.reload())
-                .setNegativeButton("Пізніше", null)
-                .show();
     }
 
     private static JSONObject bundledManifest(Context c) {
