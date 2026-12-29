@@ -373,6 +373,7 @@
 "a/sq_propoliska.webp": "410dc6da8a49c7c61de5c426f5202d9471ac1fea",
 "a/sq_viskunya.webp": "86e521756b950197ce37f5bae78643f335b94e25",
 "a/sq_zhalka.webp": "bde4a763fc301dc80fb1057163fa532803b84702",
+"a/tex/cord.webp": "1c73732c84733cbdca6e5f3020d543a5c6daa761",
 "a/tex/felt_blue.webp": "0a62ede032f765e98d6625fc81fcdd395ea341d5",
 "a/tex/felt_brown.webp": "f456fd1b944c5348dbeee0e47be67eb290917b25",
 "a/tex/felt_cream.webp": "af57bc5b8bde752a5b0e61ddb29d19da6a7bde61",
@@ -395,6 +396,7 @@
 "a/tex/linen_red.webp": "941f76c6faf7d750ed50c36b2e7589c16ff5aed4",
 "a/tex/linen_teal.webp": "d39c3ede9a285982e6eb3f1532407ccfbde12756",
 "a/tex/linen_violet.webp": "b5f198c82aefbe536706909c5a2c9ef843501004",
+"a/tex/oak.webp": "17c7110f820e6423a72530e7befc76629dbb49a0",
 "a/timer_empty.webp": "b5567e76f1d5dbdcd1a14066ab76f1531adcace7",
 "a/timer_full.webp": "c0173cca00121a38c701ba1c6f090cea9afe795b",
 "a/timer_half.webp": "5d458b1ce79bfdf55949caa1ee19c080053552b3",
@@ -404,7 +406,7 @@
 "a/viburnum.webp": "e47b0e355ad9ee037a4da1d8a5a86d114c3a490b",
 "a/water.webp": "507c1dbaa63aca403f801e42e1e843a19ac09fee",
 "a/wax.webp": "3f6741d64d3024820f107435c95bd96fd3513650",
-"a/world.webp": "6de6db9c4b557c9334b1515c472e37c148ab7f44",
+"a/world.webp": "10bbab880943a3c1f4c5ddf016166071a4152217",
 "a/z/ant.webp": "77d864ceda74f4c29fd9e7cfb0ba7706c471ed09",
 "a/z/ant_carry.webp": "6b24e765c1f9d971414c48b073edfa236929dc41",
 "a/z/bird.webp": "12af8cc37333e393a5928e8499be17615239c289",
@@ -420,7 +422,7 @@
 "fonts/nunito-latin-700-normal.woff2": "fd0ec8a34598c34e0fcb4d2f5b9c06d318e994dc",
 "fonts/nunito-latin-800-normal.woff2": "bce64e85802fec83c63ac6b6f333fb3609e9c469",
 "fonts/nunito-latin-900-normal.woff2": "af8c841fe13e7352561679b5983d23b54b63b7fe",
-"index.html": "e68949a4c7cb6ba4a2921395f84fa1081658421c"
+"index.html": "3d66e1879bd47ef023e6d01ca3b207b629ede80f"
 },
-"version": 17
+"version": 18
 }
