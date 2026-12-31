@@ -518,8 +518,9 @@ p.demo{font-size:12.5px;padding:10px 12px}
 .skdesc{position:sticky!important;bottom:8px;z-index:4}
 @keyframes starin{from{transform:scale(0) rotate(-120deg)}to{transform:var(--e,none)}}
 #movesTxt.low{color:#ffb3a3;animation:pulse2 1s ease-in-out infinite}
-.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -6px}
-.card{flex:0 0 100%;scroll-snap-align:center;padding:4px 6px;text-align:center}
+.cardsw{overflow:hidden;margin:0 -6px;touch-action:pan-y;cursor:grab}
+.cards{display:flex;gap:12px;transition:transform .32s cubic-bezier(.25,.8,.3,1)}
+.card{flex:0 0 100%;padding:4px 6px;text-align:center}
 .card .pic{height:84px;display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0}
 .card .pic img{height:60px;object-fit:contain}
 .card h3{margin:0;font:700 19px/1.2 Lora,serif}
@@ -527,6 +528,7 @@ p.demo{font-size:12.5px;padding:10px 12px}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
 .dots i{width:8px;height:8px;border-radius:50%;background:#e0c38e}
 .dots i.on{background:var(--stitch)}
+.card img{-webkit-user-drag:none;pointer-events:none}
 .blist{text-align:left;display:grid;gap:9px;margin:10px 0}
 .blist>div{padding:8px 11px;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:700}
 .blist img{width:40px;height:40px;flex:none}
@@ -1567,11 +1569,17 @@ const HELP=[
 {h:'Таємні рівні',p:'У кожному розділі біля останньої соти росте кущ. Збери 30 зірок у розділі — і за ним відкриється таємний рівень із нагородою.',pic:'<img src="a/node_secret_hidden.webp" alt=""><img src="a/node_secret_open.webp" alt="">'},
 {h:'Віск і шкідники',p:'Вороги запечатують соти воском. Запечатані соти не рухаються. Що сховано під воском, побачиш, коли його зламаєш: збирай фішки поруч.',pic:'<img src="a/sealed.webp" alt=""><img src="a/hornet.webp" alt="" style="transform:scaleX(-1)">'}];
 async function help(){
-const p=modal(`<h2>Як грати</h2><div class="cards" id="cards">${HELP.map(c=>`<div class="card"><div class="pic">${c.pic}</div><h3>${c.h}</h3><p>${c.p}</p></div>`).join('')}</div><div class="dots" id="dots">${HELP.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`,[['Зрозуміло','',1]]);
-const cs=$('cards');cs.addEventListener('scroll',()=>{const i=Math.round(cs.scrollLeft/cs.clientWidth);$('dots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',i===j))});
+const p=modal(`<h2>Як грати</h2><div class="cardsw" id="cardsw" tabindex="0" aria-label="Гортай картки пальцем або стрілками"><div class="cards" id="cards">${HELP.map(c=>`<div class="card"><div class="pic">${c.pic}</div><h3>${c.h}</h3><p>${c.p}</p></div>`).join('')}</div></div><div class="dots" id="dots">${HELP.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`,[['Зрозуміло','',1]]);
+/* гортання: один рух — рівно одна картка. Потрібно провести п'яту частину ширини або зробити чіткий змах */
+const cs=$('cards'),box=$('cardsw');let n=0,d=null;
+const step=()=>box.clientWidth+12,to=(i,dx=0)=>{n=Math.max(0,Math.min(HELP.length-1,i));cs.style.transform=`translateX(${dx-n*step()}px)`;$('dots').querySelectorAll('i').forEach((e,j)=>e.classList.toggle('on',n===j))};
+box.onpointerdown=e=>{if(!d){d={id:e.pointerId,x:e.clientX,t:e.timeStamp,go:0};box.setPointerCapture(e.pointerId)}};
+box.onpointermove=e=>{if(e.pointerId!==d?.id)return;let x=e.clientX-d.x;if(!d.go&&Math.abs(x)<10)return;d.go=1;if(n===0&&x>0||n===HELP.length-1&&x<0)x*=.3;cs.style.transition='none';to(n,x)};
+box.onpointerup=box.onpointercancel=e=>{if(e.pointerId!==d?.id)return;const x=e.clientX-d.x,v=Math.abs(x)/Math.max(1,e.timeStamp-d.t),ok=d.go&&e.type==='pointerup'&&(Math.abs(x)>step()*.2||Math.abs(x)>36&&v>.45);d=null;cs.style.transition='';to(n+(ok?-Math.sign(x):0))};
+box.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();to(n+k)}};
 await p;save.help=true;persist()}
 const boostList=()=>'<div class="blist">'+BOOST.map(b=>`<div><img src="a/b_${b.id}.webp" alt=""><span><b>${b.name}${save.level<b.unlock?' · з рівня '+b.unlock:''}</b>${b.d} Заряд: ${needOf(b)} × ${TNAME[b.from]}.</span></div>`).join('')+'</div>';
-const VER='0.21.2';
+const VER='0.21.3';
 async function settings(){
 let tap=0;const pr=modal(`<h2>Налаштування</h2><small id="ver">Вулик · версія ${VER}</small>
 <div class="stiles">${tile('skin','honey',`<img src="a/base${save.skin||0}.webp" alt="">`,'Соти')}${tile('splash','blue','<span class="thumb" style="background-image:url(a/spl_dew.webp)"></span>','Заставка й пора')}${tile('dlg','red','<span class="face" style="background-image:url(a/faces/lipa.webp)"></span>','Діалоги')}${tile('mus','teal',`<span class="nt">${NOTE}</span>`,'Музика і звуки')}${tile('help','green','<img src="a/pollen.webp" alt="">','Як грати')}${tile('boost','violet','<img src="a/b_sting.webp" alt="">','Бусти')}${tile('prog','blue','<img src="a/chest.webp" alt="">','Мій поступ')}${tile('upd','honey','<img src="a/bee_b1.webp" alt="">','Оновлення')}${tile('mat','brown','<img src="a/base0.webp" alt="">','Плашки')}</div>
